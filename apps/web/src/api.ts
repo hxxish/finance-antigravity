@@ -71,12 +71,14 @@ export interface SnapshotResponse {
   };
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\\/$/, '');
+
 export async function apiFetch<T = any>(
   path: string,
   opts: Omit<RequestInit, 'mode'> & { mode?: WorkspaceMode } = {}
 ): Promise<T> {
   const { mode = 'real', headers, ...rest } = opts;
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
     credentials: 'include',
     headers: {
