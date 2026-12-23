@@ -32,13 +32,13 @@ npm run build:web
 
 ## Deploying to Cloudflare
 
-The web app and API are separate deployments. Do not point the finance app at another project's D1 database.
+The React PWA and API are served from the **same Worker origin**. This keeps the session cookie first-party and avoids cross-site cookie restrictions.
 
-1. Create a dedicated D1 database named `maldives-finance-db` and put its UUID in `apps/api/wrangler.toml`.
-2. Apply remote migrations: `npm run db:migrate:remote --workspace=apps/api` (or `npx wrangler d1 migrations apply maldives-finance-db --remote` from `apps/api`).
-3. Set the API Worker's `APP_ORIGIN` to the exact deployed web origin (for example, your Cloudflare Pages URL). In production, credentialed CORS requests from other origins are rejected.
-4. Deploy the Worker API: `npm run deploy --workspace=apps/api`.
-5. Build the web app with `VITE_API_BASE_URL=https://<your-api-worker-domain>` and deploy `apps/web/dist` to Cloudflare Pages. Leave the variable empty only when the API is served from the same origin.
-6. Configure the Pages build command as `npm ci && npm run build:web`, with output directory `apps/web/dist`.
+1. Create a dedicated D1 database named `maldives-finance-db`; do not reuse another project's database.
+2. Put its UUID in `apps/api/wrangler.toml` under `database_id`.
+3. Apply remote migrations: `npm run db:migrate:remote --workspace=apps/api`.
+4. Set the production Worker variable `APP_ENV=production` (for example, in Worker Settings → Variables and Secrets). If you later host the web app on a different origin, also set `APP_ORIGIN` to that exact origin.
+5. Build and deploy both parts together from the repository root: `npm run deploy:cloudflare`.
+6. The app is then available at the Worker URL. A custom domain can be attached later.
 
-Set `APP_ENV=production` for the deployed API. Keep credentials and tokens in Cloudflare secrets, never in Git. Apply migrations to a separate staging database before production.
+For local development, keep `APP_ENV=local`. Never commit secrets or reuse a production database for local tests. Apply migrations to a separate staging database before production.
