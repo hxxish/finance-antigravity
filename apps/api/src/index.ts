@@ -528,11 +528,23 @@ app.post('/api/trips/receive-payment', async (c) => {
     candidates = candidates.filter((t) => idSet.has(t.id));
   }
 
-  const { allocations } = reconcileTripPayments({
+  const { allocations, unallocatedRemainderLaari } = reconcileTripPayments({
     trips: candidates,
     paymentAmountLaari: body.amountLaari,
     paidAt,
   });
+
+  // Never credit a payment larger than the outstanding trips being reconciled.
+  // Record any unrelated remainder as a separate income entry instead.
+  if (unallocatedRemainderLaari > 0) {
+    return c.json({
+      error: 'Payment exceeds the outstanding balance of the selected trips.',
+      unallocatedRemainderLaari,
+    }, 400);
+  }
+  if (allocations.length === 0) {
+    return c.json({ error: 'No unpaid trips were found to reconcile.' }, 400);
+  }
 
   const txId = generateId();
   const cat = await c.env.DB.prepare(
