@@ -1,0 +1,18 @@
+{
+  "name": "maldives-personal-finance",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/engine",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "npm --workspace=packages/engine test",
+    "test:engine": "npm --workspace=packages/engine test",
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build:web": "npm --workspace=apps/web run build",
+    "typecheck": "npm --workspace=packages/engine run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck"
+  }
+}

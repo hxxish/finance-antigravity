@@ -1,0 +1,16 @@
+{
+  "protocol": "http",
+  "mode": "local",
+  "port": 8787,
+  "host": "localhost",
+  "durableObjects": [],
+  "durableObjectsHost": "localhost",
+  "durableObjectsPort": 8787,
+  "entrypointAddresses": {
+    "default": {
+      "host": "127.0.0.1",
+      "port": 44937
+    }
+  },
+  "wranglerVersion": "3.114.17"
+}

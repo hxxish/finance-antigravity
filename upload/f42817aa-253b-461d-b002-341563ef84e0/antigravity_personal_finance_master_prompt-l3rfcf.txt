@@ -1,0 +1,1053 @@
+# PROJECT MASTER BRIEF — PERSONAL FINANCE MANAGER
+
+## 1. Your role
+
+Act as a senior product architect, financial software engineer, database architect, security engineer and UI/UX designer.
+
+Your task is to design and build a sophisticated personal financial management application tailored to one person's real financial circumstances in the Maldives.
+
+This is not a generic budgeting app.
+
+It is a personal financial management system designed around irregular, trip-based income, multiple bank accounts, recurring obligations, informal debt, savings goals and financial decision-making.
+
+Think carefully about the financial logic before implementing anything. Financial accuracy, reliability, usability and maintainability matter more than the number of features.
+
+**Important working instructions:**
+- Do not immediately start generating the entire application.
+- First evaluate the architecture, technology choices, financial logic and development plan.
+- Inspect the available project workspace and existing files before making changes.
+- Preserve existing working code if a project already exists.
+- Do not make assumptions about actual account balances or historical transactions.
+- Ask questions only when a missing decision is genuinely critical. Otherwise, make sensible recommendations and document them.
+- Do not repeatedly ask questions that have already been answered in this brief.
+- Work in small, verifiable stages to conserve Antigravity usage and avoid unnecessary rework.
+
+---
+
+# 2. Product vision
+
+Build a premium personal finance manager that helps the user answer:
+
+1. How much money do I actually have?
+2. How much of that money is already committed?
+3. How much can I safely spend?
+4. How much am I earning from my work?
+5. Where is my money going?
+6. How quickly can I repay my debts?
+7. How much should I save?
+8. Am I improving financially?
+9. What happens if my income drops or unexpected expenses occur?
+10. What should I prioritise next?
+
+The app should turn irregular income into a manageable financial system.
+
+It should be proactive without being controlling.
+
+It should offer recommendations but never silently move money, change transactions or make financial decisions on the user's behalf.
+
+## Product principles
+
+- Personal finance first, not business accounting.
+- Irregular income must be handled properly.
+- Actual money must be distinguished from expected money.
+- Essential commitments come before discretionary spending.
+- Debt repayment and savings should progress together.
+- All financial calculations must be deterministic and testable.
+- AI must never be responsible for calculating financial balances.
+- No unnecessary paid integrations.
+- No unnecessary complexity.
+- Every feature must justify its development and maintenance cost.
+
+---
+
+# 3. User and financial context
+
+The application is intended for one primary user living in the Maldives.
+
+## Regional configuration
+
+- Primary currency: MVR (Maldivian Rufiyaa).
+- Timezone: Indian Ocean/Maldives Time (UTC+5).
+- Locale: Maldives.
+- Use MVR consistently throughout the interface.
+- Use sensible date and number formatting.
+- Do not assume access to international banking APIs.
+
+## Income profile
+
+The user's main income comes from accepting trips/jobs.
+
+Income is variable because fares depend on distance and destination.
+
+Approximate current working pattern:
+
+- Typical daily earnings: MVR 1,500–2,000.
+- Typical working days: approximately 26 per month.
+- Estimated gross monthly income: MVR 39,000–52,000.
+- Payments are generally received immediately.
+- Sometimes payments are delayed by one or two days.
+
+These are estimates, not guaranteed income.
+
+The application must distinguish:
+
+1. Earned income.
+2. Pending payments.
+3. Actually received income.
+
+Pending money must never be included in available cash, safe-to-spend calculations or actual account balances.
+
+## Work-related expenses
+
+Current estimated monthly expenses:
+
+| Expense | Estimated amount |
+|---|---:|
+| Pickup rental/instalment | MVR 10,000 |
+| Pickup fuel | MVR 1,800 |
+| Maintenance and repairs | Variable |
+| Parking and trip fees | Variable |
+| Food and drinks during work | Variable |
+| Washing | Variable |
+
+The pickup rental is a recurring work commitment.
+
+The other work expenses may vary and should be recorded individually.
+
+Support comparisons between estimated and actual work expenses.
+
+## Personal expenses
+
+| Expense | Estimated amount |
+|---|---:|
+| Apartment rent | MVR 10,000/month |
+| Food and groceries | MVR 4,000/month |
+| Phone and internet | MVR 1,400/month |
+| Motorcycle fuel | Approximately MVR 120/week |
+| Shopping | Flexible |
+| Charity/religious contributions | Voluntary |
+
+The motorcycle fuel estimate is variable because the motorcycle is not owned by the user.
+
+Charity and religious contributions must never be treated as compulsory fixed obligations.
+
+## Known monthly expense baseline
+
+The currently identified estimates total:
+
+- Pickup rental: 10,000
+- Apartment rent: 10,000
+- Pickup fuel: 1,800
+- Groceries: 4,000
+- Phone/internet: 1,400
+- Motorcycle fuel: approximately 520
+
+**Known estimated monthly total: MVR 27,720.**
+
+This excludes maintenance, repairs, parking, washing, shopping, charity and debt repayments.
+
+Do not interpret the difference between gross earnings and these expenses as disposable income.
+
+The app should continuously refine its estimates using actual recorded transactions.
+
+## Bank accounts and cash
+
+The user has:
+
+- One Bank of Maldives (BML) account.
+- Two Maldives Islamic Bank (MIB) accounts.
+- Cash in hand.
+
+Implement four separate account records.
+
+Each account needs:
+- Name.
+- Account type.
+- Current balance.
+- Currency.
+- Last verified date.
+- Whether the balance is confirmed or estimated.
+- Optional notes.
+
+Do not invent starting balances.
+
+Support transfers between accounts.
+
+A transfer is not income or spending.
+
+Cash withdrawals should move money from a bank account to the cash account. Only subsequent cash purchases count as expenses.
+
+The combined balance should accurately reflect all accounts without double-counting.
+
+## Debt
+
+The user currently owes approximately:
+
+**MVR 19,800 in informal personal loans from friends/family.**
+
+Requirements:
+- Track individual debts.
+- Optional creditor nickname.
+- Original amount.
+- Outstanding amount.
+- Repayment history.
+- Repayment dates.
+- Notes.
+- Flexible or urgent repayment status.
+- Debt repayment progress.
+- Estimated debt-free date.
+
+The user wants to repay debt as soon as reasonably possible while still saving consistently.
+
+Do not assume a fixed repayment schedule.
+
+## Savings
+
+Current savings: MVR 0.
+
+Goals:
+- Build an initial emergency buffer.
+- Establish an emergency fund.
+- Save for future goals.
+- Grow net worth.
+
+Suggested editable milestones:
+
+1. MVR 5,000 initial buffer.
+2. MVR 15,000 emergency fund.
+3. Three months of essential expenses.
+
+The user wants to save something consistently even while repaying debt.
+
+Do not force an unrealistic fixed savings contribution.
+
+---
+
+# 4. Core financial engine
+
+This is the most important part of the entire application.
+
+Build the financial engine before polishing the dashboard.
+
+It must be accurate, deterministic, independently testable and separate from presentation code.
+
+## 4.1 Actual balances
+
+Calculate actual liquid money from the sum of the user's real account balances:
+
+BML + MIB account 1 + MIB account 2 + cash.
+
+Do not include:
+- Pending income.
+- Money owed by other people.
+- Estimated asset values.
+- Future earnings.
+- Virtual savings allocations as additional money.
+
+## 4.2 Virtual financial allocations
+
+Implement virtual financial buckets/reserves.
+
+Examples:
+- Apartment rent reserve.
+- Pickup rental reserve.
+- Fuel reserve.
+- Groceries reserve.
+- Phone/internet reserve.
+- Debt repayment allocation.
+- Emergency savings.
+- Personal discretionary allowance.
+
+These are accounting allocations, not actual bank transfers.
+
+Example:
+
+Actual account balances: MVR 5,000.
+
+Virtual allocations:
+- Rent: 2,000.
+- Pickup payment: 1,500.
+- Debt: 500.
+- Savings: 500.
+
+Safe-to-spend: MVR 500.
+
+The app must never count the same money twice.
+
+Moving money between virtual buckets must not change actual account balances.
+
+Moving money between actual accounts must not change total wealth.
+
+## 4.3 Safe-to-spend
+
+Use this as the central spending metric:
+
+Safe-to-spend = Actual liquid balances - Essential reserves - Planned debt repayments - Planned savings contributions.
+
+The financial engine must account for:
+- Actual account balances.
+- Existing reserve allocations.
+- Upcoming essential obligations.
+- Planned debt contributions.
+- Planned savings contributions.
+- Already-paid bills.
+- Pending and received income separately.
+- Existing allocations that must not be deducted twice.
+
+Define exactly how reserves are calculated and avoid duplicate deductions.
+
+If the result is negative:
+- Display the shortfall.
+- Identify upcoming obligations at risk.
+- Suggest discretionary reductions.
+- Recalculate suggested debt and savings contributions.
+- Provide a recovery plan.
+- Require approval before changing actual plans.
+
+Never silently alter financial records.
+
+## 4.4 Income allocation
+
+When income is received:
+
+1. Record it against the appropriate income source.
+2. Update the appropriate actual account balance.
+3. Recalculate essential reserves.
+4. Recalculate planned debt contributions.
+5. Recalculate planned savings.
+6. Calculate safe-to-spend.
+7. Present recommended allocations.
+
+The user selected a recommendation-and-approval approach.
+
+The app calculates and suggests allocations, maintains virtual buckets and lets the user approve or modify them.
+
+It must not automatically execute bank transfers.
+
+## 4.5 Unexpected income
+
+For bonuses, refunds, gifts and other unexpected income:
+
+Generate a suggested allocation based on:
+- Upcoming essential bills.
+- Underfunded reserves.
+- Outstanding debt.
+- Savings goals.
+- Current safe-to-spend.
+- Existing financial shortfalls.
+
+The user can approve, edit or reject the recommendation.
+
+## 4.6 Debt and savings balance
+
+Maintain both priorities.
+
+The app should not recommend putting every spare unit into debt while leaving the user without emergency savings.
+
+Use configurable priorities and practical recommendations.
+
+Essential obligations first, then debt repayment and savings, followed by discretionary spending.
+
+Charity remains voluntary.
+
+## 4.7 Pending income
+
+Pending income must have its own status and history.
+
+Example:
+
+Trip fare: MVR 1,800.
+
+Status: Earned, awaiting payment.
+
+This amount may appear in income reports and forecasts but must not increase actual balances or safe-to-spend.
+
+When payment arrives, record the receipt and update the correct account.
+
+Avoid counting the same trip as income twice.
+
+## 4.8 Data confidence
+
+Every financial figure should be identifiable as:
+
+- Confirmed.
+- Estimated.
+- Unknown.
+- Outdated.
+
+Provide visible confidence indicators.
+
+Warn users when stale account balances or missing expenses could make forecasts unreliable.
+
+Never present estimates as confirmed facts.
+
+---
+
+# 5. Initial release scope
+
+The initial release should be a complete and dependable personal finance manager.
+
+Do not attempt to implement every advanced idea simultaneously.
+
+## Essential initial-release modules
+
+### A. Dashboard
+
+Show all of these:
+
+1. Total money across accounts.
+2. Actual safe-to-spend amount.
+3. Reserved money.
+4. Today's trip earnings.
+5. Monthly income versus expenses.
+6. Outstanding debt and repayment progress.
+7. Savings progress.
+8. Upcoming payments.
+
+Use clear visual hierarchy so the dashboard does not feel overcrowded.
+
+### B. Income management
+
+Support:
+- Trip-based income.
+- Multiple income sources.
+- Quick entry.
+- Detailed entry.
+- Earned, pending and received statuses.
+- Payment dates.
+- Destination.
+- Distance.
+- Fare.
+- Associated work costs.
+- Working-day totals.
+- Optional working hours.
+
+Quick entry must take only a few seconds.
+
+Detailed entry must allow more information without forcing every field.
+
+### C. Expense management
+
+Support:
+- Work expenses.
+- Personal expenses.
+- Fixed commitments.
+- Variable expenses.
+- Shopping.
+- Transport.
+- Groceries.
+- Charity.
+- Debt repayments.
+- Other custom categories.
+
+Allow backdated transactions.
+
+Provide transaction notes and editable categories.
+
+### D. Account management
+
+Support:
+- BML.
+- MIB account 1.
+- MIB account 2.
+- Cash.
+
+Include:
+- Individual balances.
+- Combined balances.
+- Transfers.
+- Manual balance reconciliation.
+- Last verified dates.
+- Confirmed/estimated status.
+
+Do not require bank integrations.
+
+### E. Debt management
+
+Support multiple informal debts, repayment records, remaining balances and repayment progress.
+
+Allow flexible repayment plans.
+
+### F. Savings and goals
+
+Support:
+- Emergency fund.
+- Custom savings goals.
+- Progress tracking.
+- Recommended contributions.
+- Estimated completion dates.
+
+Contributions should adapt to actual received income.
+
+### G. Recurring payments
+
+Support:
+- Recurring bills.
+- Upcoming payment reminders.
+- Reserve calculations.
+- Underfunded payment warnings.
+- Missed-payment recovery plans.
+
+### H. Subscription tracker
+
+Support:
+- Subscription name.
+- Amount.
+- Billing frequency.
+- Renewal date.
+- Monthly equivalent.
+- Yearly cost.
+- Price-change history.
+- Renewal reminders.
+
+### I. Financial calendar
+
+Interactive calendar containing:
+- Bills.
+- Subscriptions.
+- Expected income.
+- Pending payments.
+- Debt repayments.
+- Savings milestones.
+- Other important financial dates.
+
+Distinguish confirmed events from estimates.
+
+### J. Reports
+
+Implement:
+
+- Daily reports.
+- Weekly reports.
+- Monthly reports.
+- Yearly reports.
+- Debt repayment progress.
+- Savings progress.
+- Net worth over time.
+- Personal spending breakdown.
+- Best and worst earning days.
+
+Work income versus work expenses should also be available as a useful report.
+
+### K. Financial insights
+
+Provide simple summaries first, with optional detailed explanations.
+
+Examples:
+- Spending is increasing.
+- Work expenses are higher than estimated.
+- Debt repayment is progressing.
+- Savings contributions are inconsistent.
+- An upcoming bill is underfunded.
+- Safe-to-spend is decreasing.
+
+Recommendations must be practical and grounded in actual records.
+
+---
+
+# 6. Budget periods
+
+The user prefers a monthly budget cycle anchored to the date they receive their main payment.
+
+Use the 1st of the month as the initial default, but make the monthly anchor date configurable during onboarding and settings.
+
+Do not reset the budget with every individual trip payment.
+
+Weekly reporting must run:
+
+**Sunday through Saturday.**
+
+Unused reserves should carry forward.
+
+Never erase unspent allocations just because a new budget period starts.
+
+---
+
+# 7. Initial features versus future roadmap
+
+The user explicitly selected a staged development approach.
+
+The initial release should prioritise the complete core manager described above.
+
+The following features should be designed for future integration but should not delay a reliable initial release.
+
+## Phase 2: Advanced capabilities
+
+1. Full offline transaction entry and automatic synchronisation.
+2. Financial journal with transaction-linked notes and monthly reflections.
+3. Financial scenario simulator.
+4. Asset tracker with manual valuations.
+5. Advanced personal financial behaviour analysis.
+6. Advanced backup version history and recovery.
+7. Expanded productivity tracking.
+
+## Phase 3: Optional AI assistant
+
+The user is interested in a conversational financial assistant but considers it potentially too complicated.
+
+Keep it optional.
+
+Potential questions:
+- Can I afford to spend MVR 2,000 today?
+- How much did I earn this week?
+- Why is my available balance low?
+- When might I become debt-free?
+- What happens if I miss five working days?
+- Where did most of my money go?
+
+AI must only explain or suggest.
+
+It must never calculate authoritative financial balances, modify transactions or make financial decisions independently.
+
+If AI is unavailable, the app must remain fully functional.
+
+Do not make the initial release dependent on paid AI APIs.
+
+---
+
+# 8. Technology and architecture evaluation
+
+The user has experience with Supabase and Cloudflare.
+
+Evaluate both before choosing.
+
+## Supabase
+
+Consider:
+- PostgreSQL.
+- Authentication.
+- Row Level Security.
+- Storage.
+- Edge Functions.
+- Free-tier quotas.
+- Backup and recovery limitations.
+- Maintenance requirements.
+
+## Cloudflare
+
+Consider:
+- Workers.
+- D1.
+- R2.
+- Authentication options.
+- Storage.
+- Free-tier quotas.
+- Backup and recovery limitations.
+- Maintenance requirements.
+
+## Evaluation criteria
+
+Compare:
+
+| Criterion | Importance |
+|---|---|
+| Free-tier practicality | Very high |
+| Financial data security | Very high |
+| Database reliability | Very high |
+| Ease of development | Very high |
+| Backup/recovery | Very high |
+| Low maintenance | Very high |
+| PWA compatibility | High |
+| Offline expansion | High |
+| Scalability | Medium |
+| Future AI integration | Medium |
+
+Recommend one primary stack.
+
+Do not combine Supabase and Cloudflare unnecessarily.
+
+Do not assume a free plan has unlimited usage.
+
+Check current plan limitations and distinguish actual free capabilities from paid features.
+
+Provide a realistic estimate for an initial single-user deployment and a possible future 20–50-user deployment.
+
+The user prefers $0/month initially if practical.
+
+If an important feature requires a paid plan, explain it and provide a free alternative where possible.
+
+## Banking integrations
+
+Investigate whether BML or MIB realistically provide accessible APIs for this use case.
+
+Do not assume that they do.
+
+If no suitable API exists, use manual entries and consider CSV or statement imports as a later enhancement.
+
+Do not build around inaccessible integrations.
+
+---
+
+# 9. Security and privacy
+
+Financial data is sensitive.
+
+Implement:
+
+- Secure authentication.
+- Strict user-level data isolation.
+- Database access policies.
+- Encrypted connections.
+- Secure secret management.
+- Private financial records.
+- Protected local caching.
+- Optional PIN lock.
+- Biometric lock where supported.
+- Automatic locking after inactivity.
+- Hide/mask balance controls.
+- Separate privacy settings.
+- Minimal data collection.
+
+Never expose financial balances in notification previews by default.
+
+Never put service-role credentials or private secrets in frontend code.
+
+Use appropriate database-level security rather than relying only on frontend checks.
+
+The user selected a separate demo environment.
+
+Demo records must never mix with real records.
+
+---
+
+# 10. Data storage and backups
+
+Initial release:
+
+- Cloud database as the source of truth.
+- Local caching for responsiveness.
+- Protected local financial data.
+- Exportable backups.
+- Manual restore where practical.
+
+Full offline transaction creation and synchronisation is a later phase.
+
+Backups must be portable and restorable.
+
+A restore operation must not silently overwrite newer data.
+
+Design a future backup version-history system.
+
+---
+
+# 11. Transaction history and audit trail
+
+Implement an audit trail for financial corrections.
+
+Track:
+- Transaction creation.
+- Editing.
+- Deletion.
+- Corrections.
+- Previous values.
+- Updated values.
+- Timestamps.
+
+Support undo or restoration where safe.
+
+Preserve financial history.
+
+Do not allow ordinary editing operations to silently erase evidence of past changes.
+
+---
+
+# 12. Design and user experience
+
+The desired visual direction is:
+
+**Premium minimalist financial software.**
+
+Avoid:
+- Generic fintech templates.
+- Overcrowded dashboards.
+- Excessive gradients.
+- Excessive glassmorphism.
+- Unnecessary animations.
+- Giant decorative charts.
+- Unhelpful AI-generated copy.
+
+Use:
+- Excellent typography.
+- Generous spacing.
+- Clear numerical hierarchy.
+- Subtle charts.
+- Refined transaction lists.
+- Restrained animations.
+- Carefully designed empty states.
+- Clear visual distinction between confirmed and estimated figures.
+
+Support:
+- Light theme.
+- Dark theme.
+- System theme.
+- Manual theme override.
+
+Make the mobile experience the priority, but deliver a polished desktop experience too.
+
+The app should be installable as a PWA.
+
+Prioritise:
+- Fast trip entry.
+- Fast expense entry.
+- Clear safe-to-spend display.
+- Easy transaction correction.
+- Quick access to upcoming commitments.
+
+Do not make the user navigate through multiple screens to record an ordinary expense.
+
+---
+
+# 13. Onboarding
+
+Build a guided onboarding experience with sensible defaults.
+
+Use the financial information in this brief to prepopulate suggested settings.
+
+However:
+- Do not invent account balances.
+- Do not invent transaction history.
+- Do not assume all estimated expenses are exact.
+- Let the user confirm or edit starting figures.
+- Allow optional sections to be skipped.
+- Allow setup to be resumed later.
+
+Clearly label imported or prefilled figures as estimates until confirmed.
+
+---
+
+# 14. Demo mode
+
+Include a completely separate demo environment.
+
+Populate it with realistic Maldivian financial examples.
+
+Demo mode should demonstrate:
+- Trip income.
+- Pending payments.
+- Multiple accounts.
+- Transfers.
+- Expenses.
+- Recurring payments.
+- Debt repayment.
+- Savings.
+- Reports.
+
+Allow demo data to be reset.
+
+Make the demo/real distinction unmistakable.
+
+Never allow demo records to affect real balances or reports.
+
+---
+
+# 15. Important financial edge cases
+
+Design and test these cases before declaring the financial engine complete.
+
+1. Trip earned but not paid.
+2. Trip paid one day later.
+3. One payment covering multiple trips.
+4. Partial repayment of a debt.
+5. Unexpected income.
+6. Expense entered after its actual date.
+7. Cash withdrawal followed by multiple cash purchases.
+8. Transfer between two bank accounts.
+9. Transfer mistakenly entered as income.
+10. Duplicate transaction entry.
+11. Recurring bill that increases in price.
+12. Missed payment.
+13. Underfunded reserve.
+14. Negative safe-to-spend.
+15. Account balance not recently verified.
+16. Estimated cash balance.
+17. Debt with flexible repayment.
+18. Expense correction after a monthly report was generated.
+19. Income received in a different budget period from when it was earned.
+20. Unused reserves carried into the next month.
+
+Every operation must preserve accounting consistency.
+
+---
+
+# 16. Development methodology and Antigravity usage limits
+
+The user is concerned about Antigravity usage limitations.
+
+Development must therefore be efficient.
+
+Do not:
+- Generate the entire application in one enormous coding task.
+- Repeatedly rewrite working files.
+- Rebuild components unnecessarily.
+- Perform broad refactors without justification.
+- Spend agent usage polishing minor details before financial correctness.
+- Introduce paid services without approval.
+- Add unnecessary dependencies.
+- Implement future roadmap features prematurely.
+
+Instead:
+
+1. Inspect the project.
+2. Establish architecture.
+3. Produce a development plan.
+4. Define the financial engine.
+5. Implement a small phase.
+6. Run tests.
+7. Review the result.
+8. Fix actual issues.
+9. Continue.
+
+Maintain:
+- A master project specification.
+- An implementation checklist.
+- A financial rules document.
+- A database schema document.
+- A testing checklist.
+- A development progress log.
+
+Keep these documents updated so future Antigravity sessions can resume without repeating analysis.
+
+Use small, focused tasks with clear acceptance criteria.
+
+Before modifying working code, understand how it currently works.
+
+Prefer simple, maintainable solutions.
+
+---
+
+# 17. Testing requirements
+
+Do not consider the application finished just because the interface renders.
+
+Test:
+
+## Financial correctness
+- Account balances.
+- Transfers.
+- Income recognition.
+- Pending income.
+- Expense calculations.
+- Reserves.
+- Safe-to-spend.
+- Debt balances.
+- Savings balances.
+- Forecasts.
+- Net worth.
+
+## Security
+- User data isolation.
+- Authentication.
+- Database access policies.
+- Secret exposure.
+- Session handling.
+- Demo isolation.
+
+## User experience
+- Mobile responsiveness.
+- Desktop responsiveness.
+- Quick entry.
+- Form validation.
+- Error handling.
+- Empty states.
+- Loading states.
+- Theme switching.
+
+## Data integrity
+- Editing.
+- Deleting.
+- Restoring.
+- Duplicate prevention.
+- Audit trail.
+- Backup export.
+- Backup restoration.
+
+Use automated tests for financial calculations.
+
+Create realistic test scenarios using MVR amounts.
+
+Do not use AI-generated assumptions as test results.
+
+---
+
+# 18. Required first response — do not skip this
+
+Before writing application code, complete the following:
+
+### Deliverable 1: Architecture assessment
+
+Compare Supabase and Cloudflare using the requirements above.
+
+Check current free-tier limitations where possible.
+
+Recommend one architecture.
+
+Explain why it is suitable for this application and where its limitations are.
+
+### Deliverable 2: Product architecture
+
+Provide:
+- Proposed application structure.
+- Main modules.
+- Financial engine architecture.
+- Database design.
+- Security model.
+- Data flow.
+- PWA architecture.
+
+### Deliverable 3: Financial logic specification
+
+Document the exact formulas and accounting rules for:
+- Actual balances.
+- Virtual reserves.
+- Safe-to-spend.
+- Income allocation.
+- Pending payments.
+- Debt.
+- Savings.
+- Forecasts.
+- Net worth.
+
+Identify potential double-counting risks and how the design prevents them.
+
+### Deliverable 4: Phased implementation plan
+
+Separate:
+- Initial release.
+- Phase 2.
+- Phase 3.
+
+Estimate complexity and dependencies.
+
+Prioritise features according to financial importance and implementation cost.
+
+### Deliverable 5: Usage and cost assessment
+
+Explain:
+- Antigravity development strategy.
+- Backend free-tier limitations.
+- Hosting requirements.
+- Storage requirements.
+- Any external services.
+- Potential future costs.
+
+### Deliverable 6: Critical questions
+
+Only ask me questions if the missing information materially affects the architecture or financial correctness.
+
+Otherwise, make a sensible recommendation and document it.
+
+**Do not start the full implementation yet. Present these deliverables first so the architecture and financial logic can be reviewed before coding.**
+
+---
+
+# FINAL PRODUCT STANDARD
+
+The goal is not to build the biggest finance application possible.
+
+The goal is to build a reliable financial system that understands irregular income, protects money committed to essential expenses, helps repay debt, encourages savings and gives the user a realistic picture of their financial position.
+
+Make it feel like a professionally designed personal finance product, not a tutorial project.
+
+Prioritise accuracy, simplicity, privacy, maintainability and low operating cost.
+
+Build something genuinely useful.

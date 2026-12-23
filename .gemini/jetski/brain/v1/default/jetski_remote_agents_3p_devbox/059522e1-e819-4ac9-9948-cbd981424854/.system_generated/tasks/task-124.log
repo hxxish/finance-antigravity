@@ -1,0 +1,9 @@
+npm notice run maldives-personal-finance@0.1.0 dev:web
+npm notice run npm --workspace=apps/web run dev
+npm notice run @finance/web@0.1.0 dev
+npm notice run vite --port 5173
+
+  VITE v6.4.6  ready in 1333 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose

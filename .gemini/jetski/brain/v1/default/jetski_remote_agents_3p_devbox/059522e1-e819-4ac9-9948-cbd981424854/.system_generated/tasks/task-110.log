@@ -1,0 +1,35 @@
+npm notice run maldives-personal-finance@0.1.0 typecheck
+npm notice run npm --workspace=packages/engine run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck
+npm notice run @finance/engine@0.1.0 typecheck
+npm notice run tsc --noEmit
+npm notice run @finance/api@0.1.0 typecheck
+npm notice run tsc --noEmit
+npm notice run @finance/web@0.1.0 typecheck
+npm notice run tsc --noEmit
+npm notice run maldives-personal-finance@0.1.0 test
+npm notice run npm --workspace=packages/engine test
+npm notice run @finance/engine@0.1.0 test
+npm notice run vitest run
+
+ RUN  v2.1.9 /home/antigravity/maldives-finance/packages/engine
+
+ ✓ src/engine.test.ts (11 tests) 41ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  16:10:43
+   Duration  597ms (transform 196ms, setup 0ms, collect 182ms, tests 41ms, environment 0ms, prepare 91ms)
+
+npm notice run maldives-personal-finance@0.1.0 build:web
+npm notice run npm --workspace=apps/web run build
+npm notice run @finance/web@0.1.0 build
+npm notice run tsc && vite build
+vite v6.4.6 building for production...
+transforming...
+✓ 1591 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.66 kB │ gzip:  0.40 kB
+dist/assets/index-BzJsd2QP.css   33.83 kB │ gzip:  6.53 kB
+dist/assets/index-BLat6oiS.js   230.37 kB │ gzip: 62.86 kB
+✓ built in 3.29s
