@@ -862,9 +862,12 @@ app.post('/api/reserves/allocate', async (c) => {
     }
     if (item.deltaLaari === 0) continue;
     const reserve = await c.env.DB.prepare(
-      'SELECT id FROM reserves WHERE id = ? AND user_id = ? AND workspace_mode = ?'
-    ).bind(item.reserveId, user.id, mode).first();
+      'SELECT id, allocated_laari FROM reserves WHERE id = ? AND user_id = ? AND workspace_mode = ?'
+    ).bind(item.reserveId, user.id, mode).first<{ id: string; allocated_laari: number }>();
     if (!reserve) return c.json({ error: 'A reserve was not found in this workspace.' }, 404);
+    if (item.deltaLaari < -reserve.allocated_laari) {
+      return c.json({ error: 'Cannot withdraw more than the reserve currently holds.' }, 400);
+    }
     stmts.push(
       c.env.DB.prepare(
         `UPDATE reserves SET allocated_laari = MAX(0, allocated_laari + ?), updated_at = datetime('now')
