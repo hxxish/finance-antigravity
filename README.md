@@ -34,11 +34,26 @@ npm run build:web
 
 The React PWA and API are served from the **same Worker origin**. This keeps the session cookie first-party and avoids cross-site cookie restrictions.
 
+### One-time setup
+
 1. Create a dedicated D1 database named `maldives-finance-db`; do not reuse another project's database.
 2. Put its UUID in `apps/api/wrangler.toml` under `database_id`.
-3. Apply remote migrations: `npm run db:migrate:remote --workspace=apps/api`.
-4. Set the production Worker variable `APP_ENV=production` (for example, in Worker Settings → Variables and Secrets). If you later host the web app on a different origin, also set `APP_ORIGIN` to that exact origin.
-5. Build and deploy both parts together from the repository root: `npm run deploy:cloudflare`.
-6. The app is then available at the Worker URL. A custom domain can be attached later.
+3. Create a Cloudflare API token scoped to this account with **D1 Read + Write**, **Workers Scripts Write**, and **Account Settings Read**.
+4. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token there (never commit it or paste it into chat).
+5. The production deploy workflow runs on pushes to `main`. It typechecks, tests, applies any pending remote D1 migrations, builds the web app, and deploys the Worker with `APP_ENV=production`.
+
+### Manual deployment
+
+From the repository root, with the same Cloudflare token available in your shell:
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run db:migrate:remote --workspace=apps/api
+npm run deploy:cloudflare
+```
+
+The app is served from the Worker URL (for example, `https://maldives-finance-api.<your-subdomain>.workers.dev`). A custom domain can be attached later.
 
 For local development, keep `APP_ENV=local`. Never commit secrets or reuse a production database for local tests. Apply migrations to a separate staging database before production.
