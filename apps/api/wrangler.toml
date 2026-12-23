@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "maldives-finance-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "192fa786-7377-4cba-9ca0-80670b15bacb"
 migrations_dir = "migrations"
 
 [assets]
