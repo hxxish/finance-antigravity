@@ -13,6 +13,7 @@
     "dev:api": "npm --workspace=apps/api run dev",
     "dev:web": "npm --workspace=apps/web run dev",
     "build:web": "npm --workspace=apps/web run build",
-    "typecheck": "npm --workspace=packages/engine run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck"
+    "typecheck": "npm --workspace=packages/engine run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
+    "deploy:cloudflare": "npm run build:web && npm run deploy --workspace=apps/api"
   }
 }
