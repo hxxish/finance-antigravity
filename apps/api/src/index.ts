@@ -22,12 +22,30 @@ const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 app.use(
   '/api/*',
   cors({
-    origin: (origin) => origin || 'http://localhost:5173',
+    // Never reflect arbitrary origins when credentialed cookies are enabled.
+    origin: (origin, c) => {
+      if (!origin) return '';
+      if (c.env.APP_ORIGIN && origin === c.env.APP_ORIGIN) return origin;
+      if (c.env.APP_ENV !== 'production' && origin === 'http://localhost:5173') return origin;
+      return '';
+    },
     credentials: true,
     allowHeaders: ['Content-Type', 'X-Workspace-Mode'],
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   })
 );
+
+function isPositiveLaari(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+async function hasOwnedAccount(db: D1Database, userId: string, mode: WorkspaceMode, accountId: string | undefined): Promise<boolean> {
+  if (!accountId) return false;
+  const row = await db.prepare(
+    'SELECT id FROM accounts WHERE id = ? AND user_id = ? AND workspace_mode = ?'
+  ).bind(accountId, userId, mode).first<{ id: string }>();
+  return Boolean(row);
+}
 
 app.get('/api/health', (c) => c.json({ ok: true, service: 'maldives-finance-api' }));
 
@@ -342,7 +360,7 @@ app.post('/api/transfers', async (c) => {
     notes?: string;
   }>();
 
-  if (body.fromAccountId === body.toAccountId || body.amountLaari <= 0) {
+  if (body.fromAccountId === body.toAccountId || !isPositiveLaari(body.amountLaari)) {
     return c.json({ error: 'Select two different accounts and a positive amount.' }, 400);
   }
 
@@ -354,6 +372,7 @@ app.post('/api/transfers', async (c) => {
   ).bind(body.toAccountId, user.id, mode).first<any>();
 
   if (!fromAcc || !toAcc) return c.json({ error: 'Account not found' }, 404);
+  if (fromAcc.balance_laari < body.amountLaari) return c.json({ error: 'Insufficient balance in the source account.' }, 400);
 
   const occurredAt = body.occurredAt ?? toMaldivesDateString();
   const groupId = generateId();
@@ -402,7 +421,10 @@ app.post('/api/trips', async (c) => {
     notes?: string;
   }>();
 
-  if (body.fareLaari <= 0) return c.json({ error: 'Fare must be positive.' }, 400);
+  if (!isPositiveLaari(body.fareLaari)) return c.json({ error: 'Fare must be a positive amount in laari.' }, 400);
+  if (body.receivedNow && !(await hasOwnedAccount(c.env.DB, user.id, mode, body.accountId))) {
+    return c.json({ error: 'Receiving account not found in this workspace.' }, 404);
+  }
   const earnedAt = body.earnedAt ?? toMaldivesDateString();
   const tripId = generateId();
 
@@ -483,7 +505,10 @@ app.post('/api/trips/receive-payment', async (c) => {
     notes?: string;
   }>();
 
-  if (body.amountLaari <= 0) return c.json({ error: 'Amount must be positive.' }, 400);
+  if (!isPositiveLaari(body.amountLaari)) return c.json({ error: 'Amount must be a positive amount in laari.' }, 400);
+  if (!(await hasOwnedAccount(c.env.DB, user.id, mode, body.accountId))) {
+    return c.json({ error: 'Receiving account not found in this workspace.' }, 404);
+  }
   const paidAt = body.paidAt ?? toMaldivesDateString();
 
   const tripsRes = await c.env.DB.prepare(
@@ -575,7 +600,11 @@ app.post('/api/transactions', async (c) => {
     forceDuplicate?: boolean;
   }>();
 
-  if (body.amountLaari <= 0) return c.json({ error: 'Amount must be positive.' }, 400);
+  if (!isPositiveLaari(body.amountLaari)) return c.json({ error: 'Amount must be a positive amount in laari.' }, 400);
+  if (body.type !== 'income' && body.type !== 'expense') return c.json({ error: 'Unsupported transaction type.' }, 400);
+  if (!(await hasOwnedAccount(c.env.DB, user.id, mode, body.accountId))) {
+    return c.json({ error: 'Account not found in this workspace.' }, 404);
+  }
   const occurredAt = body.occurredAt ?? toMaldivesDateString();
 
   if (!body.forceDuplicate) {
@@ -854,6 +883,10 @@ app.post('/api/debts/:id/repay', async (c) => {
   ).bind(debtId, user.id, mode).first<any>();
   if (!debt) return c.json({ error: 'Debt not found' }, 404);
 
+  if (!isPositiveLaari(body.amountLaari)) return c.json({ error: 'Repayment must be a positive amount in laari.' }, 400);
+  if (!(await hasOwnedAccount(c.env.DB, user.id, mode, body.accountId))) {
+    return c.json({ error: 'Payment account not found in this workspace.' }, 404);
+  }
   const paidAt = body.paidAt ?? toMaldivesDateString();
   const applied = Math.min(body.amountLaari, debt.outstanding_laari);
   if (applied <= 0) return c.json({ error: 'Debt is already settled.' }, 400);
