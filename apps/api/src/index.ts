@@ -689,8 +689,18 @@ app.patch('/api/transactions/:id', async (c) => {
     `SELECT * FROM transactions WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0`
   ).bind(txId, user.id, mode).first<any>();
   if (!existing) return c.json({ error: 'Transaction not found' }, 404);
+  if (existing.type !== 'income' && existing.type !== 'expense') {
+    return c.json({ error: 'Transfers, debt repayments, and balance adjustments must be corrected through their original workflow.' }, 400);
+  }
+  const linkedTripPayment = await c.env.DB.prepare(
+    'SELECT id FROM trip_payments WHERE transaction_id = ? AND user_id = ? AND workspace_mode = ? LIMIT 1'
+  ).bind(txId, user.id, mode).first();
+  if (linkedTripPayment) {
+    return c.json({ error: 'This income is linked to a trip payment. Correct it from the trip record to preserve reconciliation.' }, 400);
+  }
 
   const newAmount = body.amountLaari ?? existing.amount_laari;
+  if (!isPositiveLaari(newAmount)) return c.json({ error: 'Amount must be a positive amount in laari.' }, 400);
   const oldSigned = existing.type === 'income' ? existing.amount_laari : existing.type === 'expense' ? -existing.amount_laari : 0;
   const newSigned = existing.type === 'income' ? newAmount : existing.type === 'expense' ? -newAmount : 0;
   const balanceDelta = newSigned - oldSigned;
@@ -739,6 +749,15 @@ app.delete('/api/transactions/:id', async (c) => {
     `SELECT * FROM transactions WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0`
   ).bind(txId, user.id, mode).first<any>();
   if (!existing) return c.json({ error: 'Transaction not found' }, 404);
+  if (existing.type !== 'income' && existing.type !== 'expense') {
+    return c.json({ error: 'Transfers, debt repayments, and balance adjustments must be corrected through their original workflow.' }, 400);
+  }
+  const linkedTripPayment = await c.env.DB.prepare(
+    'SELECT id FROM trip_payments WHERE transaction_id = ? AND user_id = ? AND workspace_mode = ? LIMIT 1'
+  ).bind(txId, user.id, mode).first();
+  if (linkedTripPayment) {
+    return c.json({ error: 'This income is linked to a trip payment. Correct it from the trip record to preserve reconciliation.' }, 400);
+  }
 
   const reverseDelta = existing.type === 'income' ? -existing.amount_laari : existing.type === 'expense' ? existing.amount_laari : 0;
 
@@ -833,9 +852,19 @@ app.post('/api/reserves/allocate', async (c) => {
     allocations: Array<{ reserveId: string; deltaLaari: number; reason?: string }>;
   }>();
 
+  if (!Array.isArray(body.allocations) || body.allocations.length > 100) {
+    return c.json({ error: 'Provide between 1 and 100 reserve allocations.' }, 400);
+  }
   const stmts: D1PreparedStatement[] = [];
   for (const item of body.allocations) {
+    if (!Number.isSafeInteger(item.deltaLaari)) {
+      return c.json({ error: 'Reserve allocations must use whole-laari amounts.' }, 400);
+    }
     if (item.deltaLaari === 0) continue;
+    const reserve = await c.env.DB.prepare(
+      'SELECT id FROM reserves WHERE id = ? AND user_id = ? AND workspace_mode = ?'
+    ).bind(item.reserveId, user.id, mode).first();
+    if (!reserve) return c.json({ error: 'A reserve was not found in this workspace.' }, 404);
     stmts.push(
       c.env.DB.prepare(
         `UPDATE reserves SET allocated_laari = MAX(0, allocated_laari + ?), updated_at = datetime('now')
@@ -988,6 +1017,13 @@ app.post('/api/savings/:id/contribute', async (c) => {
   const mode = c.get('workspaceMode');
   const goalId = c.req.param('id');
   const body = await c.req.json<{ deltaLaari: number; notes?: string }>();
+  if (!Number.isSafeInteger(body.deltaLaari) || body.deltaLaari === 0) {
+    return c.json({ error: 'Contribution must be a non-zero whole-laari amount.' }, 400);
+  }
+  const goal = await c.env.DB.prepare(
+    'SELECT id FROM savings_goals WHERE id = ? AND user_id = ? AND workspace_mode = ?'
+  ).bind(goalId, user.id, mode).first();
+  if (!goal) return c.json({ error: 'Savings goal not found in this workspace.' }, 404);
   const today = toMaldivesDateString();
 
   await c.env.DB.batch([
