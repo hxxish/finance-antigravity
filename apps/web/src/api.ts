@@ -71,7 +71,7 @@ export interface SnapshotResponse {
   };
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export async function apiFetch<T = any>(
   path: string,
