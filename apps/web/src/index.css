@@ -917,10 +917,12 @@ aside > div > button:first-of-type {
 
 
 /* Final spacing pass: one predictable card inset and edge-to-edge ledger surfaces. */
-.app-screen section.rounded-2xl:not(.overflow-hidden) {
+.app-screen section.rounded-2xl:not(.overflow-hidden),
+.app-screen .rounded-2xl.border:not(button):not(.overflow-hidden):not(.dashboard-hero) {
   padding: 18px;
 }
-.app-screen section.rounded-2xl.overflow-hidden {
+.app-screen section.rounded-2xl.overflow-hidden,
+.app-screen .rounded-2xl.border.overflow-hidden {
   padding: 0;
 }
 .app-screen section.rounded-2xl > :first-child { min-width: 0; }
@@ -935,10 +937,12 @@ aside > div > button:first-of-type {
   min-width: 0;
 }
 @media (max-width: 639px) {
-  .app-screen section.rounded-2xl:not(.overflow-hidden) {
+  .app-screen section.rounded-2xl:not(.overflow-hidden),
+  .app-screen .rounded-2xl.border:not(button):not(.overflow-hidden):not(.dashboard-hero) {
     padding: 16px;
   }
-  .app-screen section.rounded-2xl.overflow-hidden {
+  .app-screen section.rounded-2xl.overflow-hidden,
+  .app-screen .rounded-2xl.border.overflow-hidden {
     padding: 0;
   }
 }
