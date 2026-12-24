@@ -419,7 +419,15 @@ app.post('/api/trips', async (c) => {
     durationMins?: number;
     earnedAt?: string;
     notes?: string;
+    externalTripId?: string;
   }>();
+
+  if (body.externalTripId) {
+    const existing = await c.env.DB.prepare(
+      `SELECT id FROM trips WHERE user_id = ? AND workspace_mode = ? AND source_external_id = ? AND is_deleted = 0 LIMIT 1`
+    ).bind(user.id, mode, body.externalTripId).first<{ id: string }>();
+    if (existing) return c.json({ error: 'This Trip Calculator trip has already been imported.', duplicate: true, tripId: existing.id }, 409);
+  }
 
   if (!isPositiveLaari(body.fareLaari)) return c.json({ error: 'Fare must be a positive amount in laari.' }, 400);
   if (body.receivedNow && !(await hasOwnedAccount(c.env.DB, user.id, mode, body.accountId))) {
@@ -440,9 +448,9 @@ app.post('/api/trips', async (c) => {
 
     stmts.push(
       c.env.DB.prepare(
-        `INSERT INTO trips (id, user_id, workspace_mode, fare_laari, paid_laari, status, source_name, destination, distance_km, duration_mins, earned_at, paid_at, notes)
-         VALUES (?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(tripId, user.id, mode, body.fareLaari, body.fareLaari, body.sourceName ?? 'Pickup Trip', body.destination ?? null, body.distanceKm ?? null, body.durationMins ?? null, earnedAt, earnedAt, body.notes ?? null),
+        `INSERT INTO trips (id, user_id, workspace_mode, fare_laari, paid_laari, status, source_name, destination, distance_km, duration_mins, earned_at, paid_at, notes, source_external_id)
+         VALUES (?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(tripId, user.id, mode, body.fareLaari, body.fareLaari, body.sourceName ?? 'Pickup Trip', body.destination ?? null, body.distanceKm ?? null, body.durationMins ?? null, earnedAt, earnedAt, body.notes ?? null, body.externalTripId ?? null),
       c.env.DB.prepare(`UPDATE accounts SET balance_laari = balance_laari + ?, updated_at = datetime('now') WHERE id = ? AND user_id = ? AND workspace_mode = ?`)
         .bind(body.fareLaari, body.accountId, user.id, mode),
       c.env.DB.prepare(
@@ -476,9 +484,9 @@ app.post('/api/trips', async (c) => {
   } else {
     stmts.push(
       c.env.DB.prepare(
-        `INSERT INTO trips (id, user_id, workspace_mode, fare_laari, paid_laari, status, source_name, destination, distance_km, duration_mins, earned_at, notes)
-         VALUES (?, ?, ?, ?, 0, 'earned_pending', ?, ?, ?, ?, ?, ?)`
-      ).bind(tripId, user.id, mode, body.fareLaari, body.sourceName ?? 'Pickup Trip', body.destination ?? null, body.distanceKm ?? null, body.durationMins ?? null, earnedAt, body.notes ?? null),
+        `INSERT INTO trips (id, user_id, workspace_mode, fare_laari, paid_laari, status, source_name, destination, distance_km, duration_mins, earned_at, notes, source_external_id)
+         VALUES (?, ?, ?, ?, 0, 'earned_pending', ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(tripId, user.id, mode, body.fareLaari, body.sourceName ?? 'Pickup Trip', body.destination ?? null, body.distanceKm ?? null, body.durationMins ?? null, earnedAt, body.notes ?? null, body.externalTripId ?? null),
       buildAuditStatement(c.env.DB, {
         userId: user.id,
         workspaceMode: mode,
