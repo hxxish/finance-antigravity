@@ -23,6 +23,20 @@ import { OnboardingModal } from './components/OnboardingModal';
 
 type NavTab = 'dashboard' | 'activity' | 'plan' | 'insights' | 'settings';
 
+function LoadingScreen({ label }: { label: string }) {
+  return (
+    <div className="loading-screen" role="status" aria-live="polite">
+      <div className="loading-skeleton" aria-label={label}>
+        <div className="loading-skeleton__line" />
+        <div className="loading-skeleton__line" />
+        <div className="loading-skeleton__line" />
+        <div className="loading-skeleton__line" />
+        <span className="sr-only">{label}</span>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [hasUser, setHasUser] = useState(false);
@@ -124,9 +138,7 @@ export function App() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-zinc-950 text-xs text-slate-500">
-        Loading workspace...
-      </div>
+      <LoadingScreen label="Loading workspace" />
     );
   }
 
@@ -144,9 +156,7 @@ export function App() {
 
   if (!snapshot) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-zinc-950 text-xs text-slate-500">
-        Loading financial engine...
-      </div>
+      <LoadingScreen label="Loading your finances" />
     );
   }
 
