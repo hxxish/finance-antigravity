@@ -9,6 +9,10 @@ export async function seedDefaultCategories(
   const cats = [
     { name: 'Trip Income', kind: 'income', isEssential: 0, est: 0 },
     { name: 'Other Income / Gift', kind: 'income', isEssential: 0, est: 0 },
+    { name: 'Bonus / Reward', kind: 'income', isEssential: 0, est: 0 },
+    { name: 'Interest / Profit', kind: 'income', isEssential: 0, est: 0 },
+    { name: 'Sale of Personal Item', kind: 'income', isEssential: 0, est: 0 },
+    { name: 'Other', kind: 'income', isEssential: 0, est: 0 },
     { name: 'Pickup Rental', kind: 'work_expense', isEssential: 1, est: mvrToLaari(10000) },
     { name: 'Pickup Fuel', kind: 'work_expense', isEssential: 1, est: mvrToLaari(1800) },
     { name: 'Maintenance & Repairs', kind: 'work_expense', isEssential: 1, est: 0 },
