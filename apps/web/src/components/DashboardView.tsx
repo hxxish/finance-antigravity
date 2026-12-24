@@ -81,11 +81,11 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
   }[liquid.confidence];
 
   return (
-    <div className="space-y-6">
+    <div className="dashboard-screen space-y-6">
       {/* Hero Safe-to-Spend & Liquid Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div
-          className={`lg:col-span-2 rounded-2xl border p-6 ${
+          className={`dashboard-hero lg:col-span-2 rounded-2xl border p-6 ${
             safeToSpend.isNegative
               ? 'border-rose-300 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/20'
               : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
@@ -126,7 +126,7 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          <div className="dashboard-actions mt-5 flex flex-wrap gap-2.5">
             <button
               onClick={() => onQuickAction('trip')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white px-4 py-2 text-xs font-medium transition"
