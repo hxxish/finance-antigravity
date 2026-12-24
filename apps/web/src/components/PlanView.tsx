@@ -261,7 +261,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                         <option value="">Flexible</option>
                         <option value="10">10th of month</option>
                         <option value="31">Last day of month</option>
-                        {Array.from({ length: 28 }, (_, i) => i + 1)
+                        {Array.from({ length: 30 }, (_, i) => i + 1)
                           .filter((d) => d !== 10)
                           .map((d) => (
                             <option key={d} value={d}>
@@ -368,7 +368,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
             <input
               type="number"
               min="1"
-              max="28"
+              max="30"
               value={newReserveDue}
               onChange={(e) => setNewReserveDue(e.target.value)}
               placeholder="Day"
