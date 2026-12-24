@@ -158,6 +158,10 @@ export async function getWorkspaceSnapshot(
     linkedAccountId: r.linked_account_id ?? null,
     priority: r.priority,
     carryForward: Boolean(r.carry_forward),
+    isRecurring: Boolean(r.is_recurring),
+    recurrenceFrequency: r.recurrence_frequency ?? null,
+    nextDueAt: r.next_due_at ?? null,
+    showOnCalendar: Boolean(r.show_on_calendar),
   }));
 
   const debts: Debt[] = debtsRes.results.map((r) => ({
