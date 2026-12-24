@@ -843,13 +843,18 @@ app.post('/api/reserves', async (c) => {
     isEssential?: boolean;
     dueDay?: number | null;
     linkedAccountId?: string | null;
+    isRecurring?: boolean;
+    recurrenceFrequency?: 'weekly' | 'monthly' | 'yearly' | null;
+    nextDueAt?: string | null;
+    showOnCalendar?: boolean;
   }>();
+  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
   const id = generateId();
   await c.env.DB.batch([
     c.env.DB.prepare(
-      `INSERT INTO reserves (id, user_id, workspace_mode, name, kind, target_laari, allocated_laari, is_essential, due_day, linked_account_id)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
-    ).bind(id, user.id, mode, body.name, body.kind, body.targetLaari, body.isEssential !== false ? 1 : 0, body.dueDay ?? null, body.linkedAccountId ?? null),
+      `INSERT INTO reserves (id, user_id, workspace_mode, name, kind, target_laari, allocated_laari, is_essential, due_day, linked_account_id, is_recurring, recurrence_frequency, next_due_at, show_on_calendar)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, user.id, mode, body.name, body.kind, body.targetLaari, body.isEssential !== false ? 1 : 0, body.dueDay ?? null, body.linkedAccountId ?? null, body.isRecurring ? 1 : 0, body.isRecurring ? body.recurrenceFrequency : null, body.isRecurring ? body.nextDueAt : null, body.showOnCalendar && body.isRecurring ? 1 : 0),
     buildAuditStatement(c.env.DB, {
       userId: user.id,
       workspaceMode: mode,
@@ -871,14 +876,19 @@ app.patch('/api/reserves/:id', async (c) => {
     targetLaari?: number;
     dueDay?: number | null;
     linkedAccountId?: string | null;
+    isRecurring?: boolean;
+    recurrenceFrequency?: 'weekly' | 'monthly' | 'yearly' | null;
+    nextDueAt?: string | null;
+    showOnCalendar?: boolean;
   }>();
+  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
   const existing = await c.env.DB.prepare(
     `SELECT * FROM reserves WHERE id = ? AND user_id = ? AND workspace_mode = ?`
   ).bind(reserveId, user.id, mode).first<any>();
   if (!existing) return c.json({ error: 'Reserve not found' }, 404);
 
   await c.env.DB.prepare(
-    `UPDATE reserves SET name = ?, target_laari = ?, due_day = ?, linked_account_id = ?, updated_at = datetime('now')
+    `UPDATE reserves SET name = ?, target_laari = ?, due_day = ?, linked_account_id = ?, is_recurring = ?, recurrence_frequency = ?, next_due_at = ?, show_on_calendar = ?, updated_at = datetime('now')
      WHERE id = ? AND user_id = ? AND workspace_mode = ?`
   )
     .bind(
@@ -886,6 +896,10 @@ app.patch('/api/reserves/:id', async (c) => {
       body.targetLaari ?? existing.target_laari,
       body.dueDay !== undefined ? body.dueDay : existing.due_day,
       body.linkedAccountId !== undefined ? body.linkedAccountId : existing.linked_account_id,
+      body.isRecurring !== undefined ? (body.isRecurring ? 1 : 0) : existing.is_recurring,
+      body.isRecurring === false ? null : (body.recurrenceFrequency ?? existing.recurrence_frequency),
+      body.isRecurring === false ? null : (body.nextDueAt ?? existing.next_due_at),
+      body.isRecurring !== undefined ? (body.isRecurring && body.showOnCalendar ? 1 : 0) : existing.show_on_calendar,
       reserveId,
       user.id,
       mode
