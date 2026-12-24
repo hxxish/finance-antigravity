@@ -41,6 +41,9 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
         dueDate: r.nextDueAt,
         detail: r.isConfirmed ? 'Confirmed recurring bill' : 'Estimated recurring bill',
       })),
+    ...reserves
+      .filter((r) => r.isRecurring && r.nextDueAt)
+      .map((r) => ({ id: `reserve-${r.id}`, name: r.name, amountLaari: r.targetLaari, dueDate: r.nextDueAt!, detail: `Recurring reserve · ${r.recurrenceFrequency}` })),
     ...snapshot.subscriptions
       .filter((s) => s.is_active === 1)
       .map((s) => ({
