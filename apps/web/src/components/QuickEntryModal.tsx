@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatMvr, mvrToLaari, type WorkspaceMode } from '@finance/engine';
 import { Check, X } from 'lucide-react';
 import { apiFetch, type AllocationRecommendation, type SnapshotResponse } from '../api';
@@ -12,22 +12,34 @@ interface QuickEntryModalProps {
 }
 
 export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }: QuickEntryModalProps) {
+  const importParams = new URLSearchParams(window.location.search);
+  const imported = importParams.get('tripImport') === '1';
+  const externalTripId = importParams.get('tripId') ?? '';
   const [tab, setTab] = useState<'trip' | 'other_income' | 'expense' | 'transfer'>(initialTab);
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(imported ? (importParams.get('fare') ?? '') : '');
   const [accountId, setAccountId] = useState(snapshot.accounts[0]?.id ?? '');
   const [toAccountId, setToAccountId] = useState(snapshot.accounts[3]?.id ?? snapshot.accounts[1]?.id ?? '');
-  const [receivedNow, setReceivedNow] = useState(true);
-  const [showDetailed, setShowDetailed] = useState(false);
-  const [destination, setDestination] = useState('');
-  const [distanceKm, setDistanceKm] = useState('');
-  const [durationMins, setDurationMins] = useState('');
+  const [receivedNow, setReceivedNow] = useState(imported ? importParams.get('paid') !== '0' : true);
+  const [showDetailed, setShowDetailed] = useState(imported);
+  const [destination, setDestination] = useState(importParams.get('destination') ?? '');
+  const [distanceKm, setDistanceKm] = useState(importParams.get('distanceKm') ?? '');
+  const [durationMins, setDurationMins] = useState(importParams.get('duration') ?? '');
+  const [sourceName] = useState(importParams.get('sourceName') || 'Trip Calculator');
   const [categoryId, setCategoryId] = useState(
     snapshot.categories.find((c) => c.kind === 'work_expense' || c.kind === 'personal_expense')?.id ?? ''
   );
   const [incomeCategoryId, setIncomeCategoryId] = useState(snapshot.categories.find((c) => c.kind === 'income' && c.name === 'Other Income / Gift')?.id ?? snapshot.categories.find((c) => c.kind === 'income')?.id ?? '');
   const [debtId, setDebtId] = useState(snapshot.debts.find((d) => !d.isSettled && d.outstandingLaari > 0)?.id ?? '');
-  const [date, setDate] = useState(snapshot.today);
-  const [notes, setNotes] = useState('');
+  const [date, setDate] = useState(imported ? (importParams.get('date') || snapshot.today) : snapshot.today);
+  const [notes, setNotes] = useState(importParams.get('notes') ?? '');
+
+  useEffect(() => {
+    if (!imported) return;
+    const url = new URL(window.location.href);
+    ['tripImport', 'tripId', 'fare', 'date', 'destination', 'distanceKm', 'duration', 'paid', 'sourceName', 'notes']
+      .forEach((key) => url.searchParams.delete(key));
+    window.history.replaceState({}, '', url.toString());
+  }, []);
   const [error, setError] = useState('');
   const [duplicatePrompt, setDuplicatePrompt] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -56,6 +68,8 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           distanceKm: distanceKm ? Number(distanceKm) : undefined,
           durationMins: durationMins ? Number(durationMins) : undefined,
           earnedAt: date,
+          sourceName: sourceName || 'Trip Calculator',
+          externalTripId: externalTripId || undefined,
           notes: notes || undefined,
         }),
       });
