@@ -34,7 +34,7 @@ export interface SnapshotResponse {
   categories: Category[];
   transactions: Transaction[];
   trips: Trip[];
-  reserves: Reserve[];
+  reserves: Array<Reserve & { isRecurring: boolean; recurrenceFrequency: 'weekly' | 'monthly' | 'yearly' | null; nextDueAt: string | null; showOnCalendar: boolean }>;
   debts: Debt[];
   debtPayments: DebtPayment[];
   savingsGoals: SavingsGoal[];
