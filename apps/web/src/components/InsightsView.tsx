@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatMvr, mvrToLaari, type PeriodReport, type WorkspaceMode } from '@finance/engine';
-import { Calendar as CalendarIcon, Repeat } from 'lucide-react';
+import { Calendar as CalendarIcon, Check, Edit2, Repeat, Trash2, X } from 'lucide-react';
 import { apiFetch, type SnapshotResponse } from '../api';
 
 interface InsightsViewProps {
@@ -16,7 +16,13 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
 
   const [subName, setSubName] = useState('');
   const [subAmount, setSubAmount] = useState('');
+  const [subFrequency, setSubFrequency] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
   const [subDate, setSubDate] = useState(snapshot.today);
+  const [editingSubId, setEditingSubId] = useState<string | null>(null);
+  const [editSubName, setEditSubName] = useState('');
+  const [editSubAmount, setEditSubAmount] = useState('');
+  const [editSubFrequency, setEditSubFrequency] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
+  const [editSubDate, setEditSubDate] = useState(snapshot.today);
 
   useEffect(() => {
     apiFetch<PeriodReport & { period: string }>(`/api/reports?period=${period}&date=${snapshot.today}`, { mode })
@@ -32,12 +38,42 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
       body: JSON.stringify({
         name: subName,
         amountLaari: mvrToLaari(Number(subAmount)),
-        frequency: 'monthly',
+        frequency: subFrequency,
         nextRenewalAt: subDate,
       }),
     });
     setSubName('');
     setSubAmount('');
+    setSubFrequency('monthly');
+    onRefresh();
+  };
+
+  const startEditSubscription = (s: SnapshotResponse['subscriptions'][number]) => {
+    setEditingSubId(s.id);
+    setEditSubName(s.name);
+    setEditSubAmount((s.amount_laari / 100).toString());
+    setEditSubFrequency(s.frequency);
+    setEditSubDate(s.next_renewal_at);
+  };
+
+  const saveSubscription = async (id: string) => {
+    await apiFetch(`/api/subscriptions/${id}`, {
+      method: 'PATCH',
+      mode,
+      body: JSON.stringify({
+        name: editSubName.trim(),
+        amountLaari: mvrToLaari(Number(editSubAmount)),
+        frequency: editSubFrequency,
+        nextRenewalAt: editSubDate,
+      }),
+    });
+    setEditingSubId(null);
+    onRefresh();
+  };
+
+  const deleteSubscription = async (id: string, name: string) => {
+    if (!window.confirm(`Delete subscription "${name}"?`)) return;
+    await apiFetch(`/api/subscriptions/${id}`, { method: 'DELETE', mode });
     onRefresh();
   };
 
@@ -209,15 +245,90 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
             <div className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
               {snapshot.subscriptions.map((s) => {
                 const yearly = s.frequency === 'monthly' ? s.amount_laari * 12 : s.frequency === 'weekly' ? s.amount_laari * 52 : s.amount_laari;
+                const isEditing = editingSubId === s.id;
                 return (
-                  <div key={s.id} className="py-2.5 flex items-center justify-between">
-                    <div>
-                      <div className="font-medium text-slate-900 dark:text-zinc-100">{s.name}</div>
-                      <div className="text-slate-500 dark:text-zinc-400">
-                        Renews {s.next_renewal_at} · Yearly {formatMvr(yearly, { masked })}
+                  <div key={s.id} className="py-3 space-y-2">
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={editSubName}
+                          onChange={(e) => setEditSubName(e.target.value)}
+                          placeholder="Subscription name"
+                          className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs"
+                        />
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={editSubAmount}
+                            onChange={(e) => setEditSubAmount(e.target.value)}
+                            placeholder="Amount MVR"
+                            className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs"
+                          />
+                          <select
+                            value={editSubFrequency}
+                            onChange={(e) => setEditSubFrequency(e.target.value as 'weekly' | 'monthly' | 'yearly')}
+                            className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs"
+                          >
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                          </select>
+                          <input
+                            type="date"
+                            value={editSubDate}
+                            onChange={(e) => setEditSubDate(e.target.value)}
+                            className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => saveSubscription(s.id)}
+                            disabled={!editSubName.trim() || !editSubAmount || Number(editSubAmount) <= 0 || !editSubDate}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                          >
+                            <Check className="h-3 w-3" /> Save
+                          </button>
+                          <button
+                            onClick={() => setEditingSubId(null)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-3 py-1.5 text-xs"
+                          >
+                            <X className="h-3 w-3" /> Cancel
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="font-semibold tabular-nums">{formatMvr(s.amount_laari, { masked })}/mo</div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-medium text-slate-900 dark:text-zinc-100 truncate">{s.name}</div>
+                          <div className="text-slate-500 dark:text-zinc-400">
+                            Renews {s.next_renewal_at} · {s.frequency} · Yearly {formatMvr(yearly, { masked })}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-right">
+                            <div className="font-semibold tabular-nums">{formatMvr(s.amount_laari, { masked })}</div>
+                            <div className="text-[10px] text-slate-500 dark:text-zinc-400">{s.frequency}</div>
+                          </div>
+                          <button
+                            onClick={() => startEditSubscription(s)}
+                            title="Edit subscription"
+                            className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => deleteSubscription(s.id, s.name)}
+                            title="Delete subscription"
+                            className="p-1 text-slate-400 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -241,6 +352,15 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
               placeholder="MVR/mo"
               className="w-24 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
             />
+            <select
+              value={subFrequency}
+              onChange={(e) => setSubFrequency(e.target.value as 'weekly' | 'monthly' | 'yearly')}
+              className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
+            >
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
             <input
               type="date"
               value={subDate}
