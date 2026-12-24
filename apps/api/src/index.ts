@@ -848,7 +848,7 @@ app.post('/api/reserves', async (c) => {
     nextDueAt?: string | null;
     showOnCalendar?: boolean;
   }>();
-  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
+  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\d{4}-\d{2}-\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
   const id = generateId();
   await c.env.DB.batch([
     c.env.DB.prepare(
@@ -881,7 +881,7 @@ app.patch('/api/reserves/:id', async (c) => {
     nextDueAt?: string | null;
     showOnCalendar?: boolean;
   }>();
-  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
+  if (body.isRecurring && (!body.recurrenceFrequency || !['weekly', 'monthly', 'yearly'].includes(body.recurrenceFrequency) || !body.nextDueAt || !/^\d{4}-\d{2}-\d{2}$/.test(body.nextDueAt))) return c.json({ error: 'Choose a valid recurrence frequency and next due date.' }, 400);
   const existing = await c.env.DB.prepare(
     `SELECT * FROM reserves WHERE id = ? AND user_id = ? AND workspace_mode = ?`
   ).bind(reserveId, user.id, mode).first<any>();
