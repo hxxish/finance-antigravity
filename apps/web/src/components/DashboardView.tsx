@@ -281,7 +281,7 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-zinc-800">
               {upcomingBills.map((b) => (
-                <div key={b.id} className="py-2.5 flex items-center justify-between text-xs">
+                <button key={b.id} type="button" onClick={() => onNavigate('insights')} className="upcoming-payment-row w-full py-2.5 flex items-center justify-between text-left text-xs">
                   <div className="min-w-0">
                     <div className="font-medium text-slate-900 dark:text-zinc-100">{b.name}</div>
                     <div className="text-slate-500 dark:text-zinc-400">
@@ -291,7 +291,7 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
                   <div className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums shrink-0 ml-3">
                     {formatMvr(b.amountLaari, { masked })}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -307,7 +307,7 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
           {insights.length === 0 ? (
             <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 py-4">
               <CheckCircle2 className="h-4 w-4" />
-              All balances verified and reserves on track.
+              You're up to date.
             </div>
           ) : (
             <div className="space-y-2.5">
