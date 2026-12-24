@@ -8,7 +8,7 @@ interface QuickEntryModalProps {
   snapshot: SnapshotResponse;
   mode: WorkspaceMode;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: () => Promise<void>;
 }
 
 export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }: QuickEntryModalProps) {
@@ -69,7 +69,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
         setAllocDraft(draft);
         setRecommendation(res.recommendation);
       } else {
-        onSaved();
+        await onSaved();
         onClose();
       }
     } catch (err: any) {
@@ -97,7 +97,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           isUnexpected: true,
         }),
       });
-      onSaved();
+      await onSaved();
       onClose();
     } catch (err: any) {
       if (err.status === 409 && err.data?.duplicateWarning) setDuplicatePrompt(true);
@@ -125,7 +125,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
             notes: notes || undefined,
           }),
         });
-        onSaved();
+        await onSaved();
         onClose();
         return;
       }
@@ -142,7 +142,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           forceDuplicate,
         }),
       });
-      onSaved();
+      await onSaved();
       onClose();
     } catch (err: any) {
       if (err.status === 409 && err.data?.duplicateWarning) {
@@ -171,7 +171,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           notes: notes || undefined,
         }),
       });
-      onSaved();
+      await onSaved();
       onClose();
     } catch (err: any) {
       setError(err.message);
@@ -193,7 +193,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           body: JSON.stringify({ allocations }),
         });
       }
-      onSaved();
+      await onSaved();
       onClose();
     } catch (err: any) {
       setError(err.message);
@@ -258,8 +258,8 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 Approve Allocations
               </button>
               <button
-                onClick={() => {
-                  onSaved();
+                onClick={async () => {
+                  await onSaved();
                   onClose();
                 }}
                 className="rounded-xl border border-slate-200 dark:border-zinc-700 px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-300"
@@ -425,7 +425,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                   <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs" />
                   <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs" />
                 </div>
-                {duplicatePrompt && <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 space-y-2"><p>A matching income entry already exists.</p><button type="button" onClick={async () => { setDuplicatePrompt(false); setSaving(true); try { await apiFetch('/api/transactions', { method: 'POST', mode, body: JSON.stringify({ accountId, type: 'income', amountLaari: mvrToLaari(Number(amount)), categoryId: incomeCategoryId || null, occurredAt: date, notes: notes || undefined, isUnexpected: true, forceDuplicate: true }) }); onSaved(); onClose(); } catch (err: any) { setError(err.message); } finally { setSaving(false); } }} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 font-medium">Save Anyway</button></div>}
+                {duplicatePrompt && <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 space-y-2"><p>A matching income entry already exists.</p><button type="button" onClick={async () => { setDuplicatePrompt(false); setSaving(true); try { await apiFetch('/api/transactions', { method: 'POST', mode, body: JSON.stringify({ accountId, type: 'income', amountLaari: mvrToLaari(Number(amount)), categoryId: incomeCategoryId || null, occurredAt: date, notes: notes || undefined, isUnexpected: true, forceDuplicate: true }) }); await onSaved(); onClose(); } catch (err: any) { setError(err.message); } finally { setSaving(false); } }} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 font-medium">Save Anyway</button></div>}
                 {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
                 <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
               </form>
