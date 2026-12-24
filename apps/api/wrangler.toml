@@ -11,7 +11,6 @@ migrations_dir = "migrations"
 [assets]
 directory = "../web/dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
 
 # Optional R2 bucket for cloud backup snapshots:
 # [[r2_buckets]]
