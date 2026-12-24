@@ -204,7 +204,15 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
 
   return (
     <div className="quick-entry-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4">
-      <div className="quick-entry-panel w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-xl">
+      <div className="quick-entry-panel w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-xl"
+        onPointerDownCapture={(event) => {
+          const target = event.target;
+          const active = document.activeElement;
+          if (target instanceof HTMLButtonElement && target.type === "button" &&
+              (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) {
+            event.preventDefault();
+          }
+        }}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
             {recommendation ? 'Suggested Income Allocation' : 'Quick Entry'}
@@ -540,7 +548,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 <button
                   type="submit"
                   disabled={saving || (isDebtPayment && openDebts.length === 0)}
-                  className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 text-white py-2.5 text-xs font-medium"
+                  className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] dark:hover:bg-[#737fe0] text-white py-2.5 text-xs font-medium"
                 >
                   {saving ? 'Saving...' : isDebtPayment ? 'Record Debt Payment' : 'Record Expense'}
                 </button>
@@ -599,7 +607,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 text-white py-2.5 text-xs font-medium"
+                  className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] dark:hover:bg-[#737fe0] text-white py-2.5 text-xs font-medium"
                 >
                   {saving ? 'Transferring...' : 'Record Transfer'}
                 </button>
