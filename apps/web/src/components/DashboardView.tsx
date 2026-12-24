@@ -31,7 +31,28 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
   const savingsPct = totalSavingsTarget > 0 ? Math.min(100, Math.round((totalSavingsCurrent / totalSavingsTarget) * 100)) : 0;
 
   const pendingTrips = trips.filter((t) => t.status === 'earned_pending' || t.status === 'partial');
-  const upcomingBills = recurringRules.filter((r) => r.isActive).slice(0, 4);
+  const upcomingBills = [
+    ...recurringRules
+      .filter((r) => r.isActive)
+      .map((r) => ({
+        id: `rule-${r.id}`,
+        name: r.name,
+        amountLaari: r.amountLaari,
+        dueDate: r.nextDueAt,
+        detail: r.isConfirmed ? 'Confirmed recurring bill' : 'Estimated recurring bill',
+      })),
+    ...snapshot.subscriptions
+      .filter((s) => s.is_active === 1)
+      .map((s) => ({
+        id: `subscription-${s.id}`,
+        name: s.name,
+        amountLaari: s.amount_laari,
+        dueDate: s.next_renewal_at,
+        detail: `${s.frequency.charAt(0).toUpperCase() + s.frequency.slice(1)} subscription`,
+      })),
+  ]
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 5);
 
   const confidenceBadge = {
     confirmed: { label: 'Confirmed', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' },
@@ -237,18 +258,18 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
             </button>
           </div>
           {upcomingBills.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-zinc-400 py-4">No recurring bills configured yet.</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 py-4">No upcoming payments configured yet.</p>
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-zinc-800">
               {upcomingBills.map((b) => (
                 <div key={b.id} className="py-2.5 flex items-center justify-between text-xs">
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-medium text-slate-900 dark:text-zinc-100">{b.name}</div>
                     <div className="text-slate-500 dark:text-zinc-400">
-                      Due {b.nextDueAt} · {b.isConfirmed ? 'Confirmed' : 'Estimated'}
+                      Due {b.dueDate} · {b.detail}
                     </div>
                   </div>
-                  <div className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                  <div className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums shrink-0 ml-3">
                     {formatMvr(b.amountLaari, { masked })}
                   </div>
                 </div>
