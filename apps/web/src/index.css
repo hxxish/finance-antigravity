@@ -734,10 +734,20 @@ aside > div > button:first-of-type {
   background-color: var(--surface);
 }
 .app-screen .rounded-2xl[class*="bg-amber"],
-.app-screen .rounded-xl[class*="bg-amber"],
+.app-screen .rounded-xl[class*="bg-amber"] {
+  background-color: color-mix(in srgb, #d69a32 8%, var(--surface)) !important;
+}
 .app-screen .rounded-2xl[class*="bg-rose"],
 .app-screen .rounded-xl[class*="bg-rose"] {
-  background-color: inherit;
+  background-color: color-mix(in srgb, #df7378 7%, var(--surface)) !important;
+}
+.dark .app-screen .rounded-2xl[class*="bg-amber"],
+.dark .app-screen .rounded-xl[class*="bg-amber"] {
+  background-color: color-mix(in srgb, #d69a32 12%, var(--surface)) !important;
+}
+.dark .app-screen .rounded-2xl[class*="bg-rose"],
+.dark .app-screen .rounded-xl[class*="bg-rose"] {
+  background-color: color-mix(in srgb, #df7378 12%, var(--surface)) !important;
 }
 
 /* Add/Use controls stay inside their cards at every phone width. */
@@ -775,6 +785,7 @@ aside > div > button:first-of-type {
 .reserve-create-form > *,
 .debt-create-form > * { min-width: 0; }
 .goal-create-submit { min-width: 112px; }
+.reserve-create-form > div { grid-column: 1 / -1; }
 .reserve-create-form > button,
 .debt-create-submit { min-height: 42px; }
 .debt-create-form input { width: 100%; }
