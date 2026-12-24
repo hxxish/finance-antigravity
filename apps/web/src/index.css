@@ -717,3 +717,35 @@ aside > div > button:first-of-type {
   height: 7px;
   border-radius: 50%;
 }
+
+
+/* Plan actions: matching indigo primary and neutral secondary controls. */
+.app-screen .plan-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 36px;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-screen .plan-action-primary {
+  border: 1px solid transparent !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, #5e6ad2, #4f5bc4) !important;
+  box-shadow: 0 4px 12px rgba(94, 106, 210, .12);
+}
+.dark .app-screen .plan-action-primary {
+  background: linear-gradient(135deg, #6875e8, #515fcf) !important;
+}
+.app-screen .plan-action-secondary {
+  border: 1px solid var(--line) !important;
+  color: var(--secondary) !important;
+  background: var(--surface-soft) !important;
+  box-shadow: none !important;
+}
+.app-screen .plan-action-button:active { transform: scale(.97); }
