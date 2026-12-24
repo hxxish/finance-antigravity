@@ -12,7 +12,7 @@ interface QuickEntryModalProps {
 }
 
 export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }: QuickEntryModalProps) {
-  const [tab, setTab] = useState<'trip' | 'expense' | 'transfer'>(initialTab);
+  const [tab, setTab] = useState<'trip' | 'other_income' | 'expense' | 'transfer'>(initialTab);
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState(snapshot.accounts[0]?.id ?? '');
   const [toAccountId, setToAccountId] = useState(snapshot.accounts[3]?.id ?? snapshot.accounts[1]?.id ?? '');
@@ -24,6 +24,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [categoryId, setCategoryId] = useState(
     snapshot.categories.find((c) => c.kind === 'work_expense' || c.kind === 'personal_expense')?.id ?? ''
   );
+  const [incomeCategoryId, setIncomeCategoryId] = useState(snapshot.categories.find((c) => c.kind === 'income' && c.name === 'Other Income / Gift')?.id ?? snapshot.categories.find((c) => c.kind === 'income')?.id ?? '');
   const [debtId, setDebtId] = useState(snapshot.debts.find((d) => !d.isSettled && d.outstandingLaari > 0)?.id ?? '');
   const [date, setDate] = useState(snapshot.today);
   const [notes, setNotes] = useState('');
@@ -34,6 +35,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [allocDraft, setAllocDraft] = useState<Record<string, number>>({});
 
   const expenseCategories = snapshot.categories.filter((c) => c.kind !== 'income');
+  const otherIncomeCategories = snapshot.categories.filter((c) => c.kind === 'income' && c.name !== 'Trip Income');
   const selectedCategory = snapshot.categories.find((c) => c.id === categoryId);
   const isDebtPayment = selectedCategory?.kind === 'debt';
   const openDebts = snapshot.debts.filter((d) => !d.isSettled && d.outstandingLaari > 0);
@@ -72,6 +74,34 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
       }
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitOtherIncome = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      await apiFetch('/api/transactions', {
+        method: 'POST',
+        mode,
+        body: JSON.stringify({
+          accountId,
+          type: 'income',
+          amountLaari: mvrToLaari(Number(amount)),
+          categoryId: incomeCategoryId || null,
+          occurredAt: date,
+          notes: notes || undefined,
+          isUnexpected: true,
+        }),
+      });
+      onSaved();
+      onClose();
+    } catch (err: any) {
+      if (err.status === 409 && err.data?.duplicateWarning) setDuplicatePrompt(true);
+      else setError(err.message);
     } finally {
       setSaving(false);
     }
@@ -241,7 +271,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
         ) : (
           <>
             <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 mb-5">
-              {(['trip', 'expense', 'transfer'] as const).map((t) => (
+              {(['trip', 'other_income', 'expense', 'transfer'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -256,7 +286,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                       : 'text-slate-600 dark:text-zinc-400'
                   }`}
                 >
-                  {t === 'trip' ? 'Trip Income' : t === 'expense' ? 'Expense' : 'Transfer'}
+                  {t === 'trip' ? 'Trip Income' : t === 'other_income' ? 'Other Income' : t === 'expense' ? 'Expense' : 'Transfer'}
                 </button>
               ))}
             </div>
@@ -369,6 +399,36 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 >
                   {saving ? 'Saving...' : 'Save Trip'}
                 </button>
+              </form>
+            )}
+
+            {tab === 'other_income' && (
+              <form onSubmit={submitOtherIncome} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">Amount (MVR)</label>
+                  <input type="number" step="0.01" min="0.01" required autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 500" className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-lg font-semibold tabular-nums" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">Received Into</label>
+                    <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs">
+                      {snapshot.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">Source</label>
+                    <select value={incomeCategoryId} onChange={(e) => setIncomeCategoryId(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs">
+                      {otherIncomeCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs" />
+                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs" />
+                </div>
+                {duplicatePrompt && <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 space-y-2"><p>A matching income entry already exists.</p><button type="button" onClick={async () => { setDuplicatePrompt(false); setSaving(true); try { await apiFetch('/api/transactions', { method: 'POST', mode, body: JSON.stringify({ accountId, type: 'income', amountLaari: mvrToLaari(Number(amount)), categoryId: incomeCategoryId || null, occurredAt: date, notes: notes || undefined, isUnexpected: true, forceDuplicate: true }) }); onSaved(); onClose(); } catch (err: any) { setError(err.message); } finally { setSaving(false); } }} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 font-medium">Save Anyway</button></div>}
+                {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+                <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
               </form>
             )}
 
