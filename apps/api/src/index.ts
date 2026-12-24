@@ -1155,7 +1155,7 @@ app.patch('/api/subscriptions/:id', async (c) => {
   if (body.frequency !== undefined && !['weekly', 'monthly', 'yearly'].includes(body.frequency)) {
     return c.json({ error: 'Invalid billing frequency.' }, 400);
   }
-  if (body.nextRenewalAt !== undefined && !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextRenewalAt)) {
+  if (body.nextRenewalAt !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(body.nextRenewalAt)) {
     return c.json({ error: 'Renewal date must be a valid date.' }, 400);
   }
 
