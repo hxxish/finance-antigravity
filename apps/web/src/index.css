@@ -609,105 +609,111 @@ aside > div > button:first-of-type {
 }
 
 
-/* Final theme consistency pass: every surface follows the selected theme. */
-:root {
-  --nav-bg: rgba(255, 255, 255, .94);
-  --nav-active-bg: #eef0ff;
-  --nav-active-ink: #4f5bc4;
-  --calendar-confirmed: #27845f;
-  --calendar-pending: #b7791f;
-  --calendar-estimated: #397ba8;
-}
-.dark {
-  --nav-bg: rgba(15, 16, 17, .96);
-  --nav-active-bg: #222642;
-  --nav-active-ink: #b9c0ff;
-  --calendar-confirmed: #68c49a;
-  --calendar-pending: #e2b96e;
-  --calendar-estimated: #80bce0;
-}
-body, #root, .min-h-screen { background-color: var(--app-bg); color: var(--ink); }
-.mobile-bottom-nav {
-  background: var(--nav-bg) !important;
-  border-top-color: var(--line) !important;
-  box-shadow: 0 -8px 28px rgba(20, 24, 35, .07);
-  gap: 4px;
-}
-.mobile-bottom-nav button {
-  min-width: 0;
-  color: var(--muted) !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 16px !important;
-  gap: 4px;
-  font-size: 10px;
-  letter-spacing: -.01em;
-}
-.mobile-bottom-nav button.is-active {
-  color: var(--nav-active-ink) !important;
-  background: var(--nav-active-bg) !important;
-  font-weight: 650;
-}
-.mobile-bottom-nav button:active { transform: scale(.96); }
-.dark .mobile-bottom-nav { background: var(--nav-bg) !important; }
+
+
+/* Quick entry: stable sheet layout and neutral indigo surfaces. */
 .quick-entry-overlay {
-  height: var(--visual-viewport-height, 100dvh);
-  max-height: var(--visual-viewport-height, 100dvh);
+  height: 100dvh;
+  max-height: 100dvh;
   align-items: flex-end;
+  overflow: hidden;
 }
 .quick-entry-panel {
-  max-height: min(90vh, var(--visual-viewport-height, 90dvh));
-  max-height: min(90dvh, var(--visual-viewport-height, 90dvh));
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
-  background: var(--surface) !important;
-  color: var(--ink);
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.quick-entry-tabs {
-  position: sticky;
-  top: -1px;
-  z-index: 6;
-  padding-block: 5px;
-  background: var(--surface-soft) !important;
-  box-shadow: 0 6px 12px color-mix(in srgb, var(--app-bg) 45%, transparent);
-}
-.quick-entry-tabs button { min-width: 0; padding-inline: 3px; white-space: nowrap; font-size: 11px; }
-@media (min-width: 640px) {
-  .quick-entry-overlay { align-items: center; }
-  .quick-entry-panel { max-height: min(90vh, 760px); }
-  .quick-entry-tabs { position: static; box-shadow: none; }
-}
-.calendar-day {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-color: var(--line) !important;
+  width: 100%;
+  max-height: min(82dvh, 760px);
+  padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  overscroll-behavior: none;
   background: var(--surface) !important;
+  color: var(--ink);
+  border-color: var(--line) !important;
+  box-shadow: 0 -12px 40px rgba(0,0,0,.14);
 }
-.calendar-day--today {
-  border: 1.5px solid var(--accent) !important;
-  background: var(--accent-soft) !important;
+.quick-entry-panel > .flex.items-center.justify-between {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
 }
-.calendar-day--has-events:not(.calendar-day--today) {
-  background: color-mix(in srgb, var(--surface-soft) 68%, var(--surface)) !important;
+.quick-entry-tabs {
+  position: static;
+  flex: 0 0 auto;
+  z-index: 2;
+  margin-bottom: 14px !important;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft) !important;
+  box-shadow: none !important;
 }
-.calendar-day-number { color: var(--secondary) !important; font-size: 11px; }
+.quick-entry-tabs button {
+  min-height: 38px;
+  min-width: 0;
+  padding: 6px 3px;
+  border-radius: 11px !important;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.quick-entry-panel > .quick-entry-tabs + * {
+  min-height: 0;
+}
+.quick-entry-panel form {
+  padding-bottom: 2px;
+}
+@media (max-width: 639px) {
+  .quick-entry-overlay { align-items: flex-end; }
+  .quick-entry-panel {
+    max-height: 78dvh;
+    border-bottom: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding-top: 14px;
+  }
+  .quick-entry-panel form {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+}
+@media (min-width: 640px) {
+  .quick-entry-overlay { align-items: center; overflow-y: auto; }
+  .quick-entry-panel {
+    max-height: min(90vh, 760px);
+    border-radius: 22px !important;
+    padding: 22px;
+  }
+  .quick-entry-panel form { overflow: visible; }
+}
+
+/* Calendar: consistent square cells with centered date numbers and markers. */
+.calendar-day {
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px !important;
+  border-radius: 12px !important;
+  text-align: center;
+}
+.calendar-day-number {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  font-size: 12px !important;
+  line-height: 1;
+  text-align: center;
+}
+.calendar-day > .mt-1 {
+  margin-top: 0 !important;
+  justify-content: center;
+  align-items: center;
+  min-height: 6px;
+}
 .calendar-mark {
-  display: inline-block;
-  width: 9px;
-  height: 6px;
-  border-radius: 99px;
-  flex: 0 0 auto;
-  filter: none !important;
-}
-.calendar-mark--confirmed { background: var(--calendar-confirmed) !important; }
-.calendar-mark--pending { background: var(--calendar-pending) !important; }
-.calendar-mark--estimated { background: var(--calendar-estimated) !important; }
-.calendar-legend-mark {
-  display: inline-block;
-  width: 11px;
+  width: 7px;
   height: 7px;
-  border-radius: 99px;
-  flex: 0 0 auto;
+  border-radius: 50%;
 }
