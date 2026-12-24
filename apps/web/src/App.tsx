@@ -73,13 +73,6 @@ export function App() {
     }
   }, [user, mode, tab, loadSnapshot]);
 
-  // Open a prefilled Trip Income entry when arriving from Trip Calculator.
-  useEffect(() => {
-    if (user && snapshot && new URLSearchParams(window.location.search).get('tripImport') === '1') {
-      setQuickModal('trip');
-    }
-  }, [user, snapshot]);
-
   // Theme application (Light / Dark / System)
   useEffect(() => {
     const theme = snapshot?.settings.theme ?? 'system';
