@@ -820,7 +820,11 @@ app.delete('/api/transactions/:id', async (c) => {
     entityType: 'transaction',
     entityId: txId,
     action: 'delete',
-    previous: existing,
+    previous: {
+      ...existing,
+      linkedTripPayments: tripPayments.results,
+      linkedDebtPayment: debtPayment,
+    },
     reason: debtPayment ? 'Debt repayment reversed' : tripPayments.results.length ? 'Trip payment receipt reversed' : undefined,
   }));
 
@@ -1212,11 +1216,15 @@ app.post('/api/audit/:id/undo', async (c) => {
   }
 
   const prev = JSON.parse(log.previous_json);
-  const restoreDelta = prev.type === 'income' ? prev.amount_laari : prev.type === 'expense' ? -prev.amount_laari : 0;
+  const restoreDelta = prev.type === 'income' ? prev.amount_laari
+    : prev.type === 'expense' ? -prev.amount_laari
+    : prev.type === 'debt_repayment' ? -prev.amount_laari : 0;
 
   const stmts: D1PreparedStatement[] = [
-    c.env.DB.prepare(`UPDATE transactions SET is_deleted = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ?`)
-      .bind(prev.id, user.id),
+    c.env.DB.prepare(
+      `UPDATE transactions SET is_deleted = 0, updated_at = datetime('now')
+       WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+    ).bind(prev.id, user.id, mode),
     buildAuditStatement(c.env.DB, {
       userId: user.id,
       workspaceMode: mode,
@@ -1229,7 +1237,49 @@ app.post('/api/audit/:id/undo', async (c) => {
   ];
   if (restoreDelta !== 0) {
     stmts.push(
-      c.env.DB.prepare(`UPDATE accounts SET balance_laari = balance_laari + ? WHERE id = ?`).bind(restoreDelta, prev.account_id)
+      c.env.DB.prepare(
+        `UPDATE accounts SET balance_laari = balance_laari + ?
+         WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(restoreDelta, prev.account_id, user.id, mode)
+    );
+  }
+
+  if (prev.linkedDebtPayment) {
+    const payment = prev.linkedDebtPayment;
+    stmts.push(
+      c.env.DB.prepare(
+        `UPDATE debts SET outstanding_laari = MAX(0, outstanding_laari - ?),
+         is_settled = CASE WHEN MAX(0, outstanding_laari - ?) = 0 THEN 1 ELSE 0 END,
+         updated_at = datetime('now')
+         WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(payment.amount_laari, payment.amount_laari, payment.debt_id, user.id, mode),
+      c.env.DB.prepare(
+        `INSERT INTO debt_payments (id, user_id, workspace_mode, debt_id, transaction_id, amount_laari, paid_at, notes)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?
+         WHERE NOT EXISTS (SELECT 1 FROM debt_payments WHERE id = ?)`
+      ).bind(payment.id, user.id, mode, payment.debt_id, prev.id, payment.amount_laari,
+        payment.paid_at ?? prev.occurred_at, payment.notes ?? null, payment.id)
+    );
+  }
+
+  for (const payment of prev.linkedTripPayments ?? []) {
+    stmts.push(
+      c.env.DB.prepare(
+        `UPDATE trips SET paid_laari = MIN(fare_laari, paid_laari + ?),
+         status = CASE
+           WHEN MIN(fare_laari, paid_laari + ?) >= fare_laari THEN 'received'
+           WHEN MIN(fare_laari, paid_laari + ?) > 0 THEN 'partial'
+           ELSE 'earned_pending'
+         END,
+         paid_at = ?, updated_at = datetime('now')
+         WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(payment.amount_laari, payment.amount_laari, payment.amount_laari,
+        prev.occurred_at, payment.trip_id, user.id, mode),
+      c.env.DB.prepare(
+        `INSERT INTO trip_payments (id, user_id, workspace_mode, trip_id, transaction_id, amount_laari)
+         SELECT ?, ?, ?, ?, ?, ?
+         WHERE NOT EXISTS (SELECT 1 FROM trip_payments WHERE id = ?)`
+      ).bind(payment.id, user.id, mode, payment.trip_id, prev.id, payment.amount_laari, payment.id)
     );
   }
   await c.env.DB.batch(stmts);
