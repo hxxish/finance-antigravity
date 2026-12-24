@@ -267,17 +267,11 @@ export function App() {
           <button onClick={toggleMask} className="p-2 rounded-xl border border-slate-200 dark:border-zinc-800">
             {masked ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
           </button>
-          <button
-            onClick={() => setQuickModal('trip')}
-            className="inline-flex items-center gap-1 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white px-3 py-2 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add
-          </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+      <main key={tab} className="app-screen max-w-5xl mx-auto px-4 sm:px-6 py-6">
         {tab === 'dashboard' && (
           <DashboardView
             snapshot={snapshot}
@@ -307,7 +301,7 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 grid grid-cols-5">
+      <nav className="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -315,7 +309,7 @@ export function App() {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center py-2.5 text-[10px] font-medium ${
+              className={`flex flex-col items-center justify-center min-h-16 py-2.5 text-[10px] font-medium transition-colors ${
                 active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'
               }`}
             >
@@ -325,6 +319,19 @@ export function App() {
           );
         })}
       </nav>
+
+      <button
+        type="button"
+        aria-label="Add transaction"
+        className="mobile-add-button md:hidden fixed z-40"
+        onClick={() => {
+          if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
+          setQuickModal('trip');
+        }}
+      >
+        <Plus className="h-6 w-6" />
+        <span>Add</span>
+      </button>
 
       {quickModal && (
         <QuickEntryModal
