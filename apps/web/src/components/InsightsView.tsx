@@ -3,6 +3,17 @@ import { formatMvr, mvrToLaari, type PeriodReport, type WorkspaceMode } from '@f
 import { Calendar as CalendarIcon, Check, Edit2, Repeat, Trash2, X } from 'lucide-react';
 import { apiFetch, type SnapshotResponse } from '../api';
 
+function nextRecurringDate(value: string, frequency: 'weekly' | 'monthly' | 'yearly'): string {
+  const [year, month, day] = value.split('-').map(Number);
+  if (frequency === 'weekly') {
+    const date = new Date(Date.UTC(year, month - 1, day + 7));
+    return date.toISOString().slice(0, 10);
+  }
+  const targetMonth = month - 1 + (frequency === 'yearly' ? 12 : 1);
+  const lastDay = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, targetMonth, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
 interface InsightsViewProps {
   snapshot: SnapshotResponse;
   mode: WorkspaceMode;
@@ -87,6 +98,18 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
       const list = eventsByDay.get(r.nextDueAt) ?? [];
       list.push({ label: `${r.name} (${formatMvr(r.amountLaari, { masked })})`, kind: r.isConfirmed ? 'confirmed' : 'estimated' });
       eventsByDay.set(r.nextDueAt, list);
+    }
+  }
+  for (const r of snapshot.reserves) {
+    if (!r.isRecurring || !r.showOnCalendar || !r.nextDueAt || !r.recurrenceFrequency) continue;
+    let due = r.nextDueAt;
+    let guard = 0;
+    while (due < `${ym}-01` && guard++ < 500) due = nextRecurringDate(due, r.recurrenceFrequency);
+    while (due.startsWith(ym) && guard++ < 500) {
+      const list = eventsByDay.get(due) ?? [];
+      list.push({ label: `${r.name} reserve (${formatMvr(r.targetLaari, { masked })})`, kind: 'estimated' });
+      eventsByDay.set(due, list);
+      due = nextRecurringDate(due, r.recurrenceFrequency);
     }
   }
   for (const s of snapshot.subscriptions) {
