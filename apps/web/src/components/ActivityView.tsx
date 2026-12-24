@@ -420,7 +420,27 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
               const isPositive = tx.type === 'income' || tx.type === 'transfer_in';
               const isTransfer = tx.type === 'transfer_in' || tx.type === 'transfer_out';
               return (
-                <div key={tx.id} className="px-5 py-3 flex items-center justify-between gap-4 text-xs">
+                <div
+                  key={tx.id}
+                  className="transaction-row px-5 py-3 flex items-center justify-between gap-4 text-xs"
+                  role={isEditing ? undefined : 'button'}
+                  tabIndex={isEditing ? undefined : 0}
+                  aria-label={isEditing ? undefined : `Edit transaction: ${tx.notes || (tx.categoryId ? catMap.get(tx.categoryId) : tx.type.replace('_', ' '))}`}
+                  onClick={() => {
+                    if (isEditing) return;
+                    setEditingTxId(tx.id);
+                    setEditAmount((tx.amountLaari / 100).toString());
+                    setEditNotes(tx.notes ?? '');
+                  }}
+                  onKeyDown={(event) => {
+                    if (!isEditing && (event.key === 'Enter' || event.key === ' ')) {
+                      event.preventDefault();
+                      setEditingTxId(tx.id);
+                      setEditAmount((tx.amountLaari / 100).toString());
+                      setEditNotes(tx.notes ?? '');
+                    }
+                  }}
+                >
                   {isEditing ? (
                     <div className="flex-1 flex flex-wrap items-center gap-2">
                       <input
@@ -442,7 +462,7 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
                       >
                         <Check className="h-3 w-3" /> Save
                       </button>
-                      <button onClick={() => setEditingTxId(null)} className="text-slate-500 px-2 py-1">
+                      <button onClick={(event) => { event.stopPropagation(); setEditingTxId(null); }} className="text-slate-500 px-2 py-1">
                         Cancel
                       </button>
                     </div>
@@ -474,7 +494,8 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
                         {!isTransfer && tx.type !== 'adjustment' && (
                           <div className="flex items-center gap-1">
                             <button
-                              onClick={() => {
+                              onClick={(event) => {
+                                event.stopPropagation();
                                 setEditingTxId(tx.id);
                                 setEditAmount((tx.amountLaari / 100).toString());
                                 setEditNotes(tx.notes ?? '');
@@ -485,7 +506,7 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
                               <Edit2 className="h-3.5 w-3.5" />
                             </button>
                             <button
-                              onClick={() => handleDeleteTx(tx.id)}
+                              onClick={(event) => { event.stopPropagation(); handleDeleteTx(tx.id); }}
                               title="Delete (can be undone in Audit Trail)"
                               className="p-1 text-slate-400 hover:text-rose-600"
                             >
