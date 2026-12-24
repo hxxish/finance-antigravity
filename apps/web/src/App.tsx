@@ -65,11 +65,13 @@ export function App() {
       .finally(() => setAuthChecked(true));
   }, []);
 
+  // Refresh the dashboard snapshot whenever the user returns to Home so its
+  // generated insights and reminders reflect the latest saved records.
   useEffect(() => {
-    if (user) {
+    if (user && tab === 'dashboard') {
       loadSnapshot(mode).catch(() => {});
     }
-  }, [user, mode, loadSnapshot]);
+  }, [user, mode, tab, loadSnapshot]);
 
   // Theme application (Light / Dark / System)
   useEffect(() => {
