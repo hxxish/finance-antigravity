@@ -229,7 +229,7 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
                 >
                   <div className="calendar-day-number font-semibold text-slate-700 dark:text-zinc-300">{i + 1}</div>
                   {evs.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-0.5">
+                    <div className="mt-1 flex flex-wrap justify-center items-center gap-1">
                       {evs.map((ev, idx) => (
                         <span
                           key={idx}
