@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatMvr, mvrToLaari, type WorkspaceMode } from '@finance/engine';
 import { Check, X } from 'lucide-react';
 import { apiFetch, type AllocationRecommendation, type SnapshotResponse } from '../api';
@@ -33,6 +33,21 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [saving, setSaving] = useState(false);
   const [recommendation, setRecommendation] = useState<AllocationRecommendation | null>(null);
   const [allocDraft, setAllocDraft] = useState<Record<string, number>>({});
+
+  // Keep the entry sheet sized to the visible viewport when the mobile keyboard opens.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const updateHeight = () => document.documentElement.style.setProperty('--visual-viewport-height', `${viewport.height}px`);
+    updateHeight();
+    viewport.addEventListener('resize', updateHeight);
+    viewport.addEventListener('scroll', updateHeight);
+    return () => {
+      viewport.removeEventListener('resize', updateHeight);
+      viewport.removeEventListener('scroll', updateHeight);
+      document.documentElement.style.removeProperty('--visual-viewport-height');
+    };
+  }, []);
 
   const expenseCategories = snapshot.categories.filter((c) => c.kind !== 'income');
   const otherIncomeCategories = snapshot.categories.filter((c) => c.kind === 'income' && c.name !== 'Trip Income');
@@ -203,8 +218,8 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[1px] p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div className="quick-entry-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[1px] p-0 sm:p-4">
+      <div className="quick-entry-panel w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-xl overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
             {recommendation ? 'Suggested Income Allocation' : 'Quick Entry'}
@@ -270,7 +285,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 mb-5">
+            <div className="quick-entry-tabs grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 mb-5">
               {(['trip', 'other_income', 'expense', 'transfer'] as const).map((t) => (
                 <button
                   key={t}
@@ -300,7 +315,6 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                     step="0.01"
                     min="1"
                     required
-                    autoFocus
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="e.g. 950"
@@ -406,7 +420,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
               <form onSubmit={submitOtherIncome} className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">Amount (MVR)</label>
-                  <input type="number" step="0.01" min="0.01" required autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 500" className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-lg font-semibold tabular-nums" />
+                  <input type="number" step="0.01" min="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 500" className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-lg font-semibold tabular-nums" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
