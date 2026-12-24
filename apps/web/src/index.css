@@ -11,9 +11,9 @@
   --ink: #202923;
   --muted: #7a827b;
   --line: #e6e9e1;
-  --accent: #397b62;
+  --accent: #718d7c;
   --accent-strong: #245a47;
-  --accent-soft: #e7f1e9;
+  --accent-soft: #edf2ed;
   --shadow-card: 0 8px 26px rgba(38, 53, 42, .055), 0 1px 2px rgba(38, 53, 42, .035);
   --shadow-float: 0 14px 34px rgba(34, 58, 45, .16);
 }
@@ -26,9 +26,9 @@
   --ink: #edf3ed;
   --muted: #9ba99f;
   --line: #2b3830;
-  --accent: #83b99a;
-  --accent-strong: #a0d0b0;
-  --accent-soft: #263b30;
+  --accent: #9bb2a2;
+  --accent-strong: #b6c9ba;
+  --accent-soft: #29352e;
   --shadow-card: 0 10px 28px rgba(0, 0, 0, .18);
   --shadow-float: 0 14px 34px rgba(0, 0, 0, .32);
 }
@@ -88,8 +88,8 @@ aside nav button:hover { transform: translateX(2px); }
 aside > div > button:first-of-type {
   min-height: 48px;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, #397b62, #285c49) !important;
-  box-shadow: 0 7px 18px rgba(46, 105, 78, .18);
+  background: linear-gradient(135deg, #718879, #5f7667) !important;
+  box-shadow: 0 7px 18px rgba(89, 119, 99, .13);
 }
 header.md\:hidden {
   background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
@@ -173,7 +173,7 @@ button:active { transform: scale(.985); }
   min-height: 42px;
   padding-inline: 18px;
   font-weight: 600;
-  box-shadow: 0 5px 14px rgba(46, 105, 78, .12);
+  box-shadow: 0 5px 14px rgba(89, 119, 99, .09);
 }
 .app-screen button[class*="bg-slate-900"],
 .app-screen form button[type="submit"] {
@@ -181,7 +181,7 @@ button:active { transform: scale(.985); }
   color: #fff !important;
 }
 .app-screen button[class*="bg-emerald-600"] {
-  background: #397b62 !important;
+  background: #718879 !important;
   color: #fff !important;
 }
 .app-screen button[class*="border-slate-200"],
@@ -214,8 +214,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   color: #fff;
   border: 0 !important;
   border-radius: 26px !important;
-  background: linear-gradient(128deg, #244f40 0%, #397b62 58%, #65977b 100%) !important;
-  box-shadow: 0 16px 34px rgba(43, 94, 69, .18);
+  background: linear-gradient(128deg, #536b5e 0%, #687f70 58%, #829487 100%) !important;
+  box-shadow: 0 16px 34px rgba(76, 103, 85, .13);
 }
 .dashboard-screen .dashboard-hero:not(.border-rose-300) .text-slate-500,
 .dashboard-screen .dashboard-hero:not(.border-rose-300) .text-slate-900,
@@ -240,7 +240,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 }
 .dashboard-screen .dashboard-hero:not(.border-rose-300) .dashboard-actions button:first-child {
   background: #fff !important;
-  color: #285c49 !important;
+  color: #536b5e !important;
 }
 .dashboard-screen .dashboard-hero:not(.border-rose-300) .dashboard-actions button:not(:first-child) {
   color: #fff !important;
@@ -374,4 +374,106 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Softer, consistent status tags and category chips */
+.app-screen span[class*="rounded-full"][class*="px-"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 3px 9px !important;
+  border: 1px solid transparent;
+  border-radius: 999px !important;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .015em;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+
+/* Positive / confirmed / completed */
+.app-screen span[class*="rounded-full"][class*="bg-emerald"],
+.app-screen span[class*="rounded-full"][class*="bg-green"] {
+  color: #607b68 !important;
+  background: #edf3ed !important;
+  border-color: #e1eae1 !important;
+}
+.dark .app-screen span[class*="rounded-full"][class*="bg-emerald"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-green"] {
+  color: #b5c9b8 !important;
+  background: #29372e !important;
+  border-color: #35483a !important;
+}
+
+/* Pending / estimated / attention */
+.app-screen span[class*="rounded-full"][class*="bg-amber"],
+.app-screen span[class*="rounded-full"][class*="bg-yellow"] {
+  color: #8a7652 !important;
+  background: #f5f1e8 !important;
+  border-color: #eee7d8 !important;
+}
+.dark .app-screen span[class*="rounded-full"][class*="bg-amber"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-yellow"] {
+  color: #c8b58e !important;
+  background: #393328 !important;
+  border-color: #514633 !important;
+}
+
+/* Errors / overdue / destructive */
+.app-screen span[class*="rounded-full"][class*="bg-rose"],
+.app-screen span[class*="rounded-full"][class*="bg-red"] {
+  color: #956b67 !important;
+  background: #f6eeec !important;
+  border-color: #efdfdc !important;
+}
+.dark .app-screen span[class*="rounded-full"][class*="bg-rose"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-red"] {
+  color: #d1a7a1 !important;
+  background: #3b2d2c !important;
+  border-color: #513b39 !important;
+}
+
+/* Informational / neutral tags */
+.app-screen span[class*="rounded-full"][class*="bg-sky"],
+.app-screen span[class*="rounded-full"][class*="bg-blue"],
+.app-screen span[class*="rounded-full"][class*="bg-indigo"] {
+  color: #667e89 !important;
+  background: #edf2f3 !important;
+  border-color: #e0e9eb !important;
+}
+.dark .app-screen span[class*="rounded-full"][class*="bg-sky"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-blue"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-indigo"] {
+  color: #b2c4c8 !important;
+  background: #29363a !important;
+  border-color: #38494e !important;
+}
+.app-screen span[class*="rounded-full"][class*="bg-purple"],
+.app-screen span[class*="rounded-full"][class*="bg-violet"] {
+  color: #81738b !important;
+  background: #f1eef3 !important;
+  border-color: #e8e1ed !important;
+}
+.dark .app-screen span[class*="rounded-full"][class*="bg-purple"],
+.dark .app-screen span[class*="rounded-full"][class*="bg-violet"] {
+  color: #c2b5cc !important;
+  background: #342e39 !important;
+  border-color: #473d4e !important;
+}
+
+/* Tone down progress fills to match the calmer palette */
+.app-screen [class*="bg-emerald-500"],
+.app-screen [class*="bg-emerald-600"] { filter: saturate(.62); }
+.app-screen [class*="bg-sky-500"],
+.app-screen [class*="bg-amber-500"] { filter: saturate(.68); }
+
+/* The main action stays distinct without looking neon */
+.app-screen button[class*="bg-slate-900"],
+.app-screen form button[type="submit"],
+.mobile-add-button,
+aside > div > button:first-of-type {
+  background: linear-gradient(135deg, #718879, #5f7667) !important;
+  box-shadow: 0 6px 16px rgba(83, 108, 91, .13);
 }
