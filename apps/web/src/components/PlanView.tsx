@@ -10,6 +10,14 @@ interface PlanViewProps {
   onRefresh: () => void;
 }
 
+function reserveDueDate(dayValue: string, lastDay: boolean, today: string): string {
+  const [year, month] = today.split('-').map(Number);
+  const day = lastDay ? new Date(Date.UTC(year, month, 0)).getUTCDate() : Math.min(Math.max(Number(dayValue) || Number(today.slice(-2)), 1), new Date(Date.UTC(year, month, 0)).getUTCDate());
+  let date = new Date(Date.UTC(year, month - 1, day));
+  if (date.toISOString().slice(0, 10) < today) date = new Date(Date.UTC(year, month, day));
+  return date.toISOString().slice(0, 10);
+}
+
 function formatDueDay(dueDay?: number | null): string {
   if (!dueDay) return 'Flexible';
   if (dueDay >= 31) return 'Last day of month';
@@ -37,7 +45,6 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
   const [editResAcc, setEditResAcc] = useState('');
   const [editResRecurring, setEditResRecurring] = useState(false);
   const [editResFrequency, setEditResFrequency] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [editResNextDue, setEditResNextDue] = useState(snapshot.today);
   const [editResCalendar, setEditResCalendar] = useState(false);
 
   // New reserve form
@@ -48,7 +55,6 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
   const [newReserveAccount, setNewReserveAccount] = useState(snapshot.accounts[1]?.id ?? snapshot.accounts[0]?.id ?? '');
   const [newReserveRecurring, setNewReserveRecurring] = useState(false);
   const [newReserveFrequency, setNewReserveFrequency] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [newReserveNextDue, setNewReserveNextDue] = useState(snapshot.today);
   const [newReserveCalendar, setNewReserveCalendar] = useState(false);
 
   // Debt state
@@ -83,7 +89,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
         linkedAccountId: newReserveAccount || null,
         isRecurring: newReserveRecurring,
         recurrenceFrequency: newReserveRecurring ? newReserveFrequency : null,
-        nextDueAt: newReserveRecurring ? newReserveNextDue : null,
+        nextDueAt: newReserveRecurring ? reserveDueDate(newReserveDue, newReserveLastDay, snapshot.today) : null,
         showOnCalendar: newReserveRecurring && newReserveCalendar,
       }),
     });
@@ -125,7 +131,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
         linkedAccountId: editResAcc || null,
         isRecurring: editResRecurring,
         recurrenceFrequency: editResRecurring ? editResFrequency : null,
-        nextDueAt: editResRecurring ? editResNextDue : null,
+        nextDueAt: editResRecurring ? reserveDueDate(editResDue, editResDue === '31', snapshot.today) : null,
         showOnCalendar: editResRecurring && editResCalendar,
       }),
     });
@@ -237,7 +243,6 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                           setEditResAcc(res.linkedAccountId ?? '');
                           setEditResRecurring(Boolean(res.isRecurring));
                           setEditResFrequency(res.recurrenceFrequency ?? 'monthly');
-                          setEditResNextDue(res.nextDueAt ?? snapshot.today);
                           setEditResCalendar(Boolean(res.showOnCalendar));
                         }}
                         className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200"
@@ -299,7 +304,6 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                           <select value={editResFrequency} onChange={(e) => setEditResFrequency(e.target.value as 'weekly' | 'monthly' | 'yearly')} className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5">
                             <option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option>
                           </select>
-                          <input type="date" value={editResNextDue} onChange={(e) => setEditResNextDue(e.target.value)} className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5" />
                         </div>
                         <label className="flex items-center gap-2"><input type="checkbox" checked={editResCalendar} onChange={(e) => setEditResCalendar(e.target.checked)} /> Show on calendar</label>
                       </>}
@@ -415,7 +419,6 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
               <select value={newReserveFrequency} onChange={(e) => setNewReserveFrequency(e.target.value as 'weekly' | 'monthly' | 'yearly')} className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2">
                 <option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option>
               </select>
-              <input type="date" value={newReserveNextDue} onChange={(e) => setNewReserveNextDue(e.target.value)} className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2" />
               <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={newReserveCalendar} onChange={(e) => setNewReserveCalendar(e.target.checked)} /> Show on calendar</label>
             </>}
           </div>
