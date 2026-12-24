@@ -24,6 +24,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [categoryId, setCategoryId] = useState(
     snapshot.categories.find((c) => c.kind === 'work_expense' || c.kind === 'personal_expense')?.id ?? ''
   );
+  const [debtId, setDebtId] = useState(snapshot.debts.find((d) => !d.isSettled && d.outstandingLaari > 0)?.id ?? '');
   const [date, setDate] = useState(snapshot.today);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
@@ -33,6 +34,9 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [allocDraft, setAllocDraft] = useState<Record<string, number>>({});
 
   const expenseCategories = snapshot.categories.filter((c) => c.kind !== 'income');
+  const selectedCategory = snapshot.categories.find((c) => c.id === categoryId);
+  const isDebtPayment = selectedCategory?.kind === 'debt';
+  const openDebts = snapshot.debts.filter((d) => !d.isSettled && d.outstandingLaari > 0);
 
   const submitTrip = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,6 +81,24 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
     setError('');
     setSaving(true);
     try {
+      if (isDebtPayment) {
+        if (!debtId || !openDebts.some((debt) => debt.id === debtId)) {
+          throw new Error('Select an outstanding debt to repay.');
+        }
+        await apiFetch(`/api/debts/${debtId}/repay`, {
+          method: 'POST',
+          mode,
+          body: JSON.stringify({
+            accountId,
+            amountLaari: mvrToLaari(Number(amount)),
+            paidAt: date,
+            notes: notes || undefined,
+          }),
+        });
+        onSaved();
+        onClose();
+        return;
+      }
       await apiFetch('/api/transactions', {
         method: 'POST',
         mode,
@@ -402,6 +424,31 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                     </select>
                   </div>
                 </div>
+                {isDebtPayment && (
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">Debt being repaid</label>
+                    <select
+                      required
+                      value={debtId}
+                      onChange={(e) => setDebtId(e.target.value)}
+                      disabled={openDebts.length === 0}
+                      className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
+                    >
+                      {openDebts.length === 0 ? (
+                        <option value="">No outstanding debts</option>
+                      ) : (
+                        openDebts.map((debt) => (
+                          <option key={debt.id} value={debt.id}>
+                            {debt.creditorNickname || debt.creditorName} — {formatMvr(debt.outstandingLaari)} outstanding
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                      This records a debt repayment and updates the debt balance directly. It won't be counted as an ordinary expense.
+                    </p>
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="date"
@@ -434,10 +481,10 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || (isDebtPayment && openDebts.length === 0)}
                   className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 text-white py-2.5 text-xs font-medium"
                 >
-                  {saving ? 'Saving...' : 'Record Expense'}
+                  {saving ? 'Saving...' : isDebtPayment ? 'Record Debt Payment' : 'Record Expense'}
                 </button>
               </form>
             )}
