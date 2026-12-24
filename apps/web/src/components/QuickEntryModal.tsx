@@ -270,7 +270,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 mb-5">
+            <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 mb-5">
               {(['trip', 'other_income', 'expense', 'transfer'] as const).map((t) => (
                 <button
                   key={t}
