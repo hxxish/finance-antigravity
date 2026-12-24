@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import type { WorkspaceMode } from '@finance/engine';
 import {
   BarChart3,
+  CalendarDays,
   Eye,
   EyeOff,
   LayoutDashboard,
-  ListOrdered,
+  WalletCards,
   Lock,
   Plus,
   Settings,
-  Target,
 } from 'lucide-react';
 import { apiFetch, type SnapshotResponse } from './api';
 import { AuthScreen } from './components/AuthScreen';
@@ -187,11 +187,11 @@ export function App() {
   }
 
   const navItems: Array<{ id: NavTab; label: string; icon: any }> = [
-    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'activity', label: 'Accounts', icon: ListOrdered },
-    { id: 'plan', label: 'Plan', icon: Target },
+    { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+    { id: 'plan', label: 'Plan', icon: CalendarDays },
+    { id: 'activity', label: 'Accounts', icon: WalletCards },
     { id: 'insights', label: 'Reports', icon: BarChart3 },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'settings', label: 'More', icon: Settings },
   ];
 
   return (
@@ -311,7 +311,7 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5">
+      <nav className="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5" aria-label="Main navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -319,11 +319,11 @@ export function App() {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center min-h-16 py-2.5 text-[10px] font-medium transition-colors ${
-                active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'
+              className={`flex flex-col items-center justify-center min-h-16 py-2 text-[10px] font-medium transition-colors ${
+                active ? 'is-active' : ''
               }`}
             >
-              <Icon className="h-4 w-4 mb-0.5" />
+              <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.35 : 1.8} />
               {item.label}
             </button>
           );
