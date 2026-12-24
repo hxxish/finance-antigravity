@@ -749,35 +749,80 @@ app.delete('/api/transactions/:id', async (c) => {
     `SELECT * FROM transactions WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0`
   ).bind(txId, user.id, mode).first<any>();
   if (!existing) return c.json({ error: 'Transaction not found' }, 404);
-  if (existing.type !== 'income' && existing.type !== 'expense') {
-    return c.json({ error: 'Transfers, debt repayments, and balance adjustments must be corrected through their original workflow.' }, 400);
-  }
-  const linkedTripPayment = await c.env.DB.prepare(
-    'SELECT id FROM trip_payments WHERE transaction_id = ? AND user_id = ? AND workspace_mode = ? LIMIT 1'
-  ).bind(txId, user.id, mode).first();
-  if (linkedTripPayment) {
-    return c.json({ error: 'This income is linked to a trip payment. Correct it from the trip record to preserve reconciliation.' }, 400);
+  if (existing.type === 'transfer_in' || existing.type === 'transfer_out' || existing.type === 'adjustment') {
+    return c.json({ error: 'Transfers and balance adjustments must be corrected through their original workflow.' }, 400);
   }
 
-  const reverseDelta = existing.type === 'income' ? -existing.amount_laari : existing.type === 'expense' ? existing.amount_laari : 0;
+  const tripPayments = await c.env.DB.prepare(
+    `SELECT tp.id, tp.trip_id, tp.amount_laari FROM trip_payments tp
+     WHERE tp.transaction_id = ? AND tp.user_id = ? AND tp.workspace_mode = ?`
+  ).bind(txId, user.id, mode).all<any>();
+  const debtPayment = existing.type === 'debt_repayment'
+    ? await c.env.DB.prepare(
+        `SELECT id, debt_id, amount_laari FROM debt_payments
+         WHERE transaction_id = ? AND user_id = ? AND workspace_mode = ? LIMIT 1`
+      ).bind(txId, user.id, mode).first<any>()
+    : null;
 
+  if (existing.type === 'debt_repayment' && !debtPayment) {
+    return c.json({ error: 'The linked debt repayment could not be found; no changes were made.' }, 409);
+  }
+
+  const reverseDelta = existing.type === 'income' ? -existing.amount_laari : existing.amount_laari;
   const stmts: D1PreparedStatement[] = [
-    c.env.DB.prepare(`UPDATE transactions SET is_deleted = 1, updated_at = datetime('now') WHERE id = ?`).bind(txId),
-    buildAuditStatement(c.env.DB, {
-      userId: user.id,
-      workspaceMode: mode,
-      entityType: 'transaction',
-      entityId: txId,
-      action: 'delete',
-      previous: existing,
-    }),
+    c.env.DB.prepare(
+      `UPDATE transactions SET is_deleted = 1, updated_at = datetime('now')
+       WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0`
+    ).bind(txId, user.id, mode),
+    c.env.DB.prepare(
+      `UPDATE accounts SET balance_laari = balance_laari + ?, updated_at = datetime('now')
+       WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+    ).bind(reverseDelta, existing.account_id, user.id, mode),
   ];
-  if (reverseDelta !== 0) {
+
+  if (debtPayment) {
     stmts.push(
-      c.env.DB.prepare(`UPDATE accounts SET balance_laari = balance_laari + ?, updated_at = datetime('now') WHERE id = ?`)
-        .bind(reverseDelta, existing.account_id)
+      c.env.DB.prepare(
+        `UPDATE debts SET outstanding_laari = outstanding_laari + ?,
+         is_settled = 0, updated_at = datetime('now')
+         WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(debtPayment.amount_laari, debtPayment.debt_id, user.id, mode),
+      c.env.DB.prepare(
+        `DELETE FROM debt_payments WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(debtPayment.id, user.id, mode)
     );
   }
+
+  for (const payment of tripPayments.results) {
+    stmts.push(
+      c.env.DB.prepare(
+        `UPDATE trips SET paid_laari = MAX(0, paid_laari - ?),
+         status = CASE
+           WHEN MAX(0, paid_laari - ?) = 0 THEN 'earned_pending'
+           WHEN MAX(0, paid_laari - ?) < fare_laari THEN 'partial'
+           ELSE 'received'
+         END,
+         paid_at = (SELECT MAX(t.occurred_at) FROM trip_payments p
+           JOIN transactions t ON t.id = p.transaction_id
+           WHERE p.trip_id = trips.id AND p.transaction_id != ? AND t.is_deleted = 0),
+         updated_at = datetime('now')
+         WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(payment.amount_laari, payment.amount_laari, payment.amount_laari, txId, payment.trip_id, user.id, mode),
+      c.env.DB.prepare(
+        `DELETE FROM trip_payments WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+      ).bind(payment.id, user.id, mode)
+    );
+  }
+
+  stmts.push(buildAuditStatement(c.env.DB, {
+    userId: user.id,
+    workspaceMode: mode,
+    entityType: 'transaction',
+    entityId: txId,
+    action: 'delete',
+    previous: existing,
+    reason: debtPayment ? 'Debt repayment reversed' : tripPayments.results.length ? 'Trip payment receipt reversed' : undefined,
+  }));
 
   await c.env.DB.batch(stmts);
   return c.json({ ok: true });
