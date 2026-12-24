@@ -502,6 +502,41 @@ app.post('/api/trips', async (c) => {
   return c.json({ ok: true, tripId, recommendation }, 201);
 });
 
+app.delete('/api/trips/:id', async (c) => {
+  const user = c.get('user');
+  const mode = c.get('workspaceMode');
+  const tripId = c.req.param('id');
+
+  const trip = await c.env.DB.prepare(
+    `SELECT * FROM trips
+     WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0`
+  ).bind(tripId, user.id, mode).first<any>();
+
+  if (!trip) return c.json({ error: 'Trip not found.' }, 404);
+  if (trip.status !== 'earned_pending' || Number(trip.paid_laari) !== 0) {
+    return c.json({ error: 'Only completely unpaid trips can be removed here. Trips with recorded payments must be corrected through their receipt.' }, 409);
+  }
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `UPDATE trips SET is_deleted = 1, updated_at = datetime('now')
+       WHERE id = ? AND user_id = ? AND workspace_mode = ? AND is_deleted = 0
+         AND status = 'earned_pending' AND paid_laari = 0`
+    ).bind(tripId, user.id, mode),
+    buildAuditStatement(c.env.DB, {
+      userId: user.id,
+      workspaceMode: mode,
+      entityType: 'trip',
+      entityId: tripId,
+      action: 'delete',
+      previous: trip,
+      reason: 'Unpaid trip removed by user',
+    }),
+  ]);
+
+  return c.json({ ok: true });
+});
+
 app.post('/api/trips/receive-payment', async (c) => {
   const user = c.get('user');
   const mode = c.get('workspaceMode');
