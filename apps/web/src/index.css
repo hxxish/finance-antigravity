@@ -726,7 +726,7 @@ aside > div > button:first-of-type {
 .app-screen [class*="flex"] { min-width: 0; }
 .app-screen input:not([type="checkbox"]):not([type="radio"]),
 .app-screen select,
-.app-screen textarea { width: 100%; max-width: 100%; min-width: 0; }
+.app-screen textarea { max-width: 100%; min-width: 0; }
 .app-screen button { min-width: 0; max-width: 100%; }
 .app-screen .rounded-2xl.border,
 .app-screen .rounded-xl.border:not(button) {
