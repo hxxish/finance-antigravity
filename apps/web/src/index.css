@@ -881,3 +881,28 @@ aside > div > button:first-of-type {
 @media (max-width: 380px) {
   .skeleton-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+
+/* Quick Entry uses one consistent primary and selected-button treatment across tabs. */
+.quick-entry-panel .quick-entry-primary {
+  background: linear-gradient(135deg, #5e6ad2, #4f5bc4) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  min-height: 44px;
+  box-shadow: 0 5px 14px rgba(94, 106, 210, .14);
+}
+.quick-entry-panel .quick-entry-primary:hover { background: #4f5bc4 !important; }
+.quick-entry-panel .quick-entry-status-button {
+  background: var(--surface) !important;
+  color: var(--secondary) !important;
+  border-color: var(--line) !important;
+  border-radius: 14px !important;
+  min-height: 44px;
+}
+.quick-entry-panel .quick-entry-status-button.is-selected {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+  border-color: var(--accent) !important;
+}
+.dark .quick-entry-panel .quick-entry-status-button.is-selected { color: #c3c8ff !important; }
