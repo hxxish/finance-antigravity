@@ -1133,20 +1133,47 @@ app.patch('/api/subscriptions/:id', async (c) => {
   const user = c.get('user');
   const mode = c.get('workspaceMode');
   const subId = c.req.param('id');
-  const body = await c.req.json<{ amountLaari?: number; isActive?: boolean; nextRenewalAt?: string }>();
+  const body = await c.req.json<{
+    name?: string;
+    amountLaari?: number;
+    frequency?: 'weekly' | 'monthly' | 'yearly';
+    isActive?: boolean;
+    nextRenewalAt?: string;
+    notes?: string | null;
+  }>();
   const existing = await c.env.DB.prepare(
     `SELECT * FROM subscriptions WHERE id = ? AND user_id = ? AND workspace_mode = ?`
   ).bind(subId, user.id, mode).first<any>();
   if (!existing) return c.json({ error: 'Subscription not found' }, 404);
 
+  if (body.name !== undefined && !body.name.trim()) {
+    return c.json({ error: 'Subscription name is required.' }, 400);
+  }
+  if (body.amountLaari !== undefined && !isPositiveLaari(body.amountLaari)) {
+    return c.json({ error: 'Subscription amount must be a positive whole-laari amount.' }, 400);
+  }
+  if (body.frequency !== undefined && !['weekly', 'monthly', 'yearly'].includes(body.frequency)) {
+    return c.json({ error: 'Invalid billing frequency.' }, 400);
+  }
+  if (body.nextRenewalAt !== undefined && !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.nextRenewalAt)) {
+    return c.json({ error: 'Renewal date must be a valid date.' }, 400);
+  }
+
+  const amountLaari = body.amountLaari ?? existing.amount_laari;
   const stmts: D1PreparedStatement[] = [
     c.env.DB.prepare(
-      `UPDATE subscriptions SET amount_laari = ?, is_active = ?, next_renewal_at = ?, updated_at = datetime('now') WHERE id = ?`
+      `UPDATE subscriptions SET name = ?, amount_laari = ?, frequency = ?, is_active = ?, next_renewal_at = ?, notes = ?, updated_at = datetime('now')
+       WHERE id = ? AND user_id = ? AND workspace_mode = ?`
     ).bind(
-      body.amountLaari ?? existing.amount_laari,
+      body.name?.trim() ?? existing.name,
+      amountLaari,
+      body.frequency ?? existing.frequency,
       body.isActive !== undefined ? (body.isActive ? 1 : 0) : existing.is_active,
       body.nextRenewalAt ?? existing.next_renewal_at,
-      subId
+      body.notes !== undefined ? body.notes : existing.notes,
+      subId,
+      user.id,
+      mode
     ),
   ];
 
@@ -1159,7 +1186,45 @@ app.patch('/api/subscriptions/:id', async (c) => {
     );
   }
 
+  stmts.push(buildAuditStatement(c.env.DB, {
+    userId: user.id,
+    workspaceMode: mode,
+    entityType: 'subscription',
+    entityId: subId,
+    action: 'update',
+    previous: existing,
+    next: { ...existing, name: body.name?.trim() ?? existing.name, amount_laari: amountLaari,
+      frequency: body.frequency ?? existing.frequency, next_renewal_at: body.nextRenewalAt ?? existing.next_renewal_at,
+      is_active: body.isActive !== undefined ? (body.isActive ? 1 : 0) : existing.is_active },
+  }));
+
   await c.env.DB.batch(stmts);
+  return c.json({ ok: true });
+});
+
+app.delete('/api/subscriptions/:id', async (c) => {
+  const user = c.get('user');
+  const mode = c.get('workspaceMode');
+  const subId = c.req.param('id');
+  const existing = await c.env.DB.prepare(
+    `SELECT * FROM subscriptions WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+  ).bind(subId, user.id, mode).first<any>();
+  if (!existing) return c.json({ error: 'Subscription not found' }, 404);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `DELETE FROM subscriptions WHERE id = ? AND user_id = ? AND workspace_mode = ?`
+    ).bind(subId, user.id, mode),
+    buildAuditStatement(c.env.DB, {
+      userId: user.id,
+      workspaceMode: mode,
+      entityType: 'subscription',
+      entityId: subId,
+      action: 'delete',
+      previous: existing,
+      reason: 'User deleted subscription',
+    }),
+  ]);
   return c.json({ ok: true });
 });
 
