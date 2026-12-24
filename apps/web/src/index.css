@@ -356,8 +356,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   font-weight: 650;
 }
 .mobile-add-button:active { transform: scale(.96); }
-.dark .app-screen .rounded-2xl.border,
-.dark .app-screen .rounded-xl.border { box-shadow: var(--shadow-card); }
 
 @keyframes app-screen-enter {
   from { opacity: 0; transform: translateY(7px); }
@@ -382,91 +380,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   }
 }
 
-/* Softer, consistent status tags and category chips */
+/* Compact status chips; preserve their semantic colours. */
 .app-screen span[class*="rounded-full"][class*="px-"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 22px;
   padding: 3px 9px !important;
-  border: 1px solid transparent;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 16%, transparent);
   border-radius: 999px !important;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: .015em;
   white-space: nowrap;
   box-shadow: none !important;
-}
-
-/* Positive / confirmed / completed */
-.app-screen span[class*="rounded-full"][class*="bg-emerald"],
-.app-screen span[class*="rounded-full"][class*="bg-green"] {
-  color: #4f5bc4 !important;
-  background: #eef0ff !important;
-  border-color: #dfe3ff !important;
-}
-.dark .app-screen span[class*="rounded-full"][class*="bg-emerald"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-green"] {
-  color: #b9c0ff !important;
-  background: #252943 !important;
-  border-color: #3a416c !important;
-}
-
-/* Pending / estimated / attention */
-.app-screen span[class*="rounded-full"][class*="bg-amber"],
-.app-screen span[class*="rounded-full"][class*="bg-yellow"] {
-  color: #8a7652 !important;
-  background: #f5f1e8 !important;
-  border-color: #eee7d8 !important;
-}
-.dark .app-screen span[class*="rounded-full"][class*="bg-amber"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-yellow"] {
-  color: #c8b58e !important;
-  background: #393328 !important;
-  border-color: #514633 !important;
-}
-
-/* Errors / overdue / destructive */
-.app-screen span[class*="rounded-full"][class*="bg-rose"],
-.app-screen span[class*="rounded-full"][class*="bg-red"] {
-  color: #956b67 !important;
-  background: #f6eeec !important;
-  border-color: #efdfdc !important;
-}
-.dark .app-screen span[class*="rounded-full"][class*="bg-rose"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-red"] {
-  color: #d1a7a1 !important;
-  background: #3b2d2c !important;
-  border-color: #513b39 !important;
-}
-
-/* Informational / neutral tags */
-.app-screen span[class*="rounded-full"][class*="bg-sky"],
-.app-screen span[class*="rounded-full"][class*="bg-blue"],
-.app-screen span[class*="rounded-full"][class*="bg-indigo"] {
-  color: #667e89 !important;
-  background: #edf2f3 !important;
-  border-color: #e0e9eb !important;
-}
-.dark .app-screen span[class*="rounded-full"][class*="bg-sky"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-blue"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-indigo"] {
-  color: #b2c4c8 !important;
-  background: #29363a !important;
-  border-color: #38494e !important;
-}
-.app-screen span[class*="rounded-full"][class*="bg-purple"],
-.app-screen span[class*="rounded-full"][class*="bg-violet"] {
-  color: #81738b !important;
-  background: #f1eef3 !important;
-  border-color: #e8e1ed !important;
-}
-.dark .app-screen span[class*="rounded-full"][class*="bg-purple"],
-.dark .app-screen span[class*="rounded-full"][class*="bg-violet"] {
-  color: #c2b5cc !important;
-  background: #342e39 !important;
-  border-color: #473d4e !important;
 }
 
 /* Tone down progress fills to match the calmer palette */
@@ -500,9 +428,6 @@ aside > div > button:first-of-type {
 .dark .app-screen .bg-zinc-800 { background-color: var(--surface-soft) !important; }
 .dark .app-screen .text-zinc-300,
 .dark .app-screen .text-slate-600 { color: var(--secondary) !important; }
-.dark .app-screen .text-emerald-300,
-.dark .app-screen .text-emerald-400,
-.dark .app-screen .text-emerald-600 { color: #aeb6ff !important; }
 .dark .app-screen button[class*="bg-slate-900"],
 .dark .app-screen form button[type="submit"],
 .dark .mobile-add-button,
@@ -510,18 +435,12 @@ aside > div > button:first-of-type {
   background: linear-gradient(135deg, #6875e8, #515fcf) !important;
   color: #fff !important;
 }
-.app-screen button[class*="text-emerald"],
-.app-screen a[class*="text-emerald"] { color: var(--accent-strong) !important; }
-.dark .app-screen button[class*="text-emerald"],
-.dark .app-screen a[class*="text-emerald"] { color: #aeb6ff !important; }
 .dashboard-screen .dashboard-hero:not(.border-rose-300) {
   background: linear-gradient(128deg, #4c59c7 0%, #626fda 58%, #7b86e8 100%) !important;
 }
 .dark .dashboard-screen .dashboard-hero:not(.border-rose-300) {
   background: linear-gradient(128deg, #4c59c7 0%, #626fda 58%, #7b86e8 100%) !important;
 }
-.app-screen .rounded-2xl.border,
-.app-screen .rounded-xl.border { background-color: var(--surface); }
 .app-screen button[class*="border-slate-200"],
 .app-screen button[class*="border-zinc-700"] { background: var(--surface) !important; }
 .dark .app-screen button[class*="border-slate-200"],
@@ -751,25 +670,6 @@ aside > div > button:first-of-type {
 .app-screen .plan-action-button:active { transform: scale(.97); }
 
 
-/* Consistent goal controls: equal pill dimensions and centered alignment. */
-.app-screen .plan-action-button {
-  width: 88px;
-  min-width: 88px;
-  height: 38px;
-  min-height: 38px;
-  padding: 0 10px !important;
-  flex: 0 0 88px;
-}
-.app-screen .goal-action-row {
-  min-height: 40px;
-}
-.app-screen .goal-action-row input {
-  min-width: 0;
-}
-.app-screen form:has(.goal-action-row) > div:last-child {
-  align-items: center;
-}
-
 /* Restore clear, accessible reminder colours in the financial calendar. */
 .calendar-day {
   border-color: var(--line) !important;
@@ -815,4 +715,158 @@ aside > div > button:first-of-type {
 .dark .calendar-mark--estimated {
   background: #9aa4ff !important;
   box-shadow: 0 0 0 2px rgba(154,164,255,.2);
+}
+
+
+/* Responsive layout guardrails */
+.app-screen { min-width: 0; overflow-x: clip; }
+.app-screen section,
+.app-screen .grid,
+.app-screen form,
+.app-screen [class*="flex"] { min-width: 0; }
+.app-screen input:not([type="checkbox"]):not([type="radio"]),
+.app-screen select,
+.app-screen textarea { width: 100%; max-width: 100%; min-width: 0; }
+.app-screen button { min-width: 0; max-width: 100%; }
+.app-screen .rounded-2xl.border,
+.app-screen .rounded-xl.border:not(button) {
+  min-width: 0;
+  background-color: var(--surface);
+}
+.app-screen .rounded-2xl[class*="bg-amber"],
+.app-screen .rounded-xl[class*="bg-amber"],
+.app-screen .rounded-2xl[class*="bg-rose"],
+.app-screen .rounded-xl[class*="bg-rose"] {
+  background-color: inherit;
+}
+
+/* Add/Use controls stay inside their cards at every phone width. */
+.reserve-action-row,
+.goal-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 72px));
+  align-items: center;
+  justify-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.reserve-action-row > input,
+.goal-action-row > input { width: 100%; min-width: 0; }
+.reserve-action-row .plan-action-button,
+.goal-action-row .plan-action-button {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding-inline: 5px !important;
+  justify-self: stretch;
+}
+.plan-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: 999px !important;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.goal-create-fields > *,
+.reserve-create-form > *,
+.debt-create-form > * { min-width: 0; }
+.goal-create-submit { min-width: 112px; }
+.reserve-create-form > button,
+.debt-create-submit { min-height: 42px; }
+.debt-create-form input { width: 100%; }
+@media (max-width: 639px) {
+  .reserve-action-row,
+  .goal-action-row { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 68px)); gap: 6px; }
+  .goal-create-submit,
+  .debt-create-submit { width: 100%; }
+  .goal-create-options { align-items: flex-start; }
+  .app-screen section.rounded-2xl { padding: 16px; }
+  .app-screen .grid { min-width: 0; }
+  .app-screen .transaction-row { padding-inline: 14px; gap: 10px; }
+  .app-screen .transaction-row > div:last-child { gap: 8px; }
+}
+
+/* Calendar uses a real Sunday-first month grid and clearly visible reminders. */
+.calendar-weekdays { color: var(--muted); }
+.calendar-empty { aspect-ratio: 1 / 1; min-width: 0; }
+.calendar-day {
+  min-width: 0;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  color: var(--ink);
+}
+.calendar-day--today { border: 1.5px solid var(--accent) !important; background: var(--accent-soft) !important; }
+.calendar-day--has-events:not(.calendar-day--today) { background: var(--surface-soft) !important; }
+.calendar-day-number { width: 100%; min-height: 18px; display: grid; place-items: center; line-height: 1; text-align: center; }
+.calendar-mark,
+.calendar-legend-mark {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+}
+.calendar-mark--confirmed { background: #2f9d78 !important; box-shadow: 0 0 0 2px rgba(47,157,120,.14); }
+.calendar-mark--pending { background: #d69a32 !important; box-shadow: 0 0 0 2px rgba(214,154,50,.16); }
+.calendar-mark--estimated { background: #6875d8 !important; box-shadow: 0 0 0 2px rgba(104,117,216,.16); }
+.dark .calendar-mark--confirmed { background: #63c6a0 !important; }
+.dark .calendar-mark--pending { background: #f0bd61 !important; }
+.dark .calendar-mark--estimated { background: #9aa4ff !important; }
+
+/* Navigation active state and mobile safe-area spacing. */
+.mobile-bottom-nav button.is-active {
+  color: var(--accent-strong) !important;
+  background: var(--accent-soft);
+}
+.mobile-bottom-nav { padding-bottom: max(7px, env(safe-area-inset-bottom)); }
+.mobile-add-button { bottom: calc(82px + env(safe-area-inset-bottom)); }
+
+/* Quick entry: no forced keyboard pop-up, stable scrollable form area. */
+.quick-entry-panel { min-width: 0; }
+.quick-entry-panel form { min-height: 0; flex: 1 1 auto; }
+.quick-entry-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.quick-entry-tabs button { min-width: 0; padding-inline: 2px; font-size: clamp(9px, 2.8vw, 11px); }
+@media (max-width: 639px) {
+  .quick-entry-panel form { overflow-y: auto; }
+}
+
+/* A useful loading skeleton that mirrors the app's content hierarchy. */
+.loading-skeleton { width: min(100%, 520px); display: grid; gap: 16px; }
+.skeleton-header { display: flex; align-items: center; justify-content: space-between; }
+.skeleton-brand, .skeleton-avatar, .skeleton-hero, .skeleton-cards > span, .skeleton-list > span {
+  position: relative; overflow: hidden; background: var(--surface-soft);
+}
+.skeleton-brand { width: 132px; height: 18px; border-radius: 8px; }
+.skeleton-avatar { width: 36px; height: 36px; border-radius: 50%; }
+.skeleton-hero { display: grid; gap: 12px; padding: 24px; min-height: 150px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); }
+.skeleton-line, .skeleton-value { display: block; height: 10px; border-radius: 999px; background: var(--surface-soft); }
+.skeleton-short { width: 30%; }
+.skeleton-medium { width: 56%; }
+.skeleton-value { width: 62%; height: 30px; }
+.skeleton-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.skeleton-cards > span { height: 82px; border-radius: 16px; }
+.skeleton-list { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.skeleton-list > span:not(.skeleton-line) { height: 34px; border-radius: 10px; background: var(--surface-soft); }
+.skeleton-brand::after, .skeleton-avatar::after, .skeleton-hero::after,
+.skeleton-cards > span::after, .skeleton-list > span::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--line) 70%, transparent), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@media (max-width: 380px) {
+  .skeleton-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }

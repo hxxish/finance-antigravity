@@ -26,13 +26,13 @@ type NavTab = 'dashboard' | 'activity' | 'plan' | 'insights' | 'settings';
 function LoadingScreen({ label }: { label: string }) {
   return (
     <div className="loading-screen" role="status" aria-live="polite">
-      <div className="loading-skeleton" aria-label={label}>
-        <div className="loading-skeleton__line" />
-        <div className="loading-skeleton__line" />
-        <div className="loading-skeleton__line" />
-        <div className="loading-skeleton__line" />
-        <span className="sr-only">{label}</span>
+      <div className="loading-skeleton" aria-hidden="true">
+        <div className="skeleton-header"><span className="skeleton-brand" /><span className="skeleton-avatar" /></div>
+        <div className="skeleton-hero"><span className="skeleton-line skeleton-short" /><span className="skeleton-value" /><span className="skeleton-line skeleton-medium" /></div>
+        <div className="skeleton-cards"><span /><span /><span /></div>
+        <div className="skeleton-list"><span className="skeleton-line skeleton-medium" /><span /><span /><span /></div>
       </div>
+      <span className="sr-only">{label}</span>
     </div>
   );
 }

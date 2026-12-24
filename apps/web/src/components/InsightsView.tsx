@@ -36,10 +36,12 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
   const [editSubDate, setEditSubDate] = useState(snapshot.today);
 
   useEffect(() => {
+    let current = true;
     apiFetch<PeriodReport & { period: string }>(`/api/reports?period=${period}&date=${snapshot.today}`, { mode })
-      .then(setReport)
+      .then((data) => { if (current) setReport(data); })
       .catch(() => {});
-  }, [period, mode, snapshot.today, snapshot.transactions.length]);
+    return () => { current = false; };
+  }, [period, mode, snapshot]);
 
   const addSubscription = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,7 +92,8 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
 
   // Build simple current-month calendar events
   const ym = snapshot.today.slice(0, 7);
-  const daysInMonth = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+  const daysInMonth = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate();
+  const firstDayOffset = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1)).getUTCDay();
   const eventsByDay = new Map<string, Array<{ label: string; kind: 'confirmed' | 'estimated' | 'pending' }>>();
 
   for (const r of snapshot.recurringRules) {
@@ -213,7 +216,11 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
               Financial Calendar ({ym})
             </h2>
           </div>
+          <div className="calendar-weekdays grid grid-cols-7 gap-1.5 mb-1 text-center text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <span key={day}>{day}</span>)}
+          </div>
           <div className="grid grid-cols-7 gap-1.5 text-[11px]">
+            {Array.from({ length: firstDayOffset }, (_, i) => <div key={`empty-${i}`} className="calendar-empty" aria-hidden="true" />)}
             {Array.from({ length: daysInMonth }, (_, i) => {
               const day = String(i + 1).padStart(2, '0');
               const dateKey = `${ym}-${day}`;

@@ -446,7 +446,6 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                     step="0.01"
                     min="0.01"
                     required
-                    autoFocus
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="e.g. 250"
@@ -557,7 +556,6 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                     step="0.01"
                     min="0.01"
                     required
-                    autoFocus
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="e.g. 500"

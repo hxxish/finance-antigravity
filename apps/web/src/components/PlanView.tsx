@@ -336,7 +336,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 pt-1">
+                  <div className="reserve-action-row pt-1">
                     <input
                       type="number"
                       step="1"
@@ -365,7 +365,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
           })}
         </div>
 
-        <form onSubmit={addReserve} className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+        <form onSubmit={addReserve} className="reserve-create-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
           <input
             type="text"
             required
@@ -514,7 +514,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className="goal-action-row flex items-center justify-center gap-2 pt-0.5">
+                    <div className="goal-action-row pt-0.5">
                       <input
                         type="number"
                         step="1"
@@ -543,8 +543,8 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
             })}
           </div>
 
-          <form onSubmit={addGoal} className="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-            <div className="flex flex-wrap gap-2">
+          <form onSubmit={addGoal} className="goal-create-form space-y-3 pt-3 border-t border-slate-100 dark:border-zinc-800">
+            <div className="goal-create-fields grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_140px] gap-2">
               <input
                 type="text"
                 required
@@ -562,8 +562,8 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                 className="w-28 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
               />
             </div>
-            <div className="flex flex-col items-center justify-center gap-3 text-xs">
-              <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="goal-create-options flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-3">
                 <select
                   value={newGoalAccount}
                   onChange={(e) => setNewGoalAccount(e.target.value)}
@@ -585,7 +585,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                   Emergency fund
                 </label>
               </div>
-              <button type="submit" className="plan-action-button plan-action-primary">
+              <button type="submit" className="goal-create-submit plan-action-button plan-action-primary">
                 + Add Goal
               </button>
             </div>
@@ -665,7 +665,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
             })}
           </div>
 
-          <form onSubmit={addDebt} className="flex gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <form onSubmit={addDebt} className="debt-create-form grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_120px_auto] gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
             <input
               type="text"
               required
@@ -680,9 +680,9 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
               value={newDebtAmount}
               onChange={(e) => setNewDebtAmount(e.target.value)}
               placeholder="MVR"
-              className="w-28 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
+              className="w-full min-w-0 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
             />
-            <button type="submit" className="rounded-xl bg-slate-900 dark:bg-emerald-600 text-white px-3 py-2 text-xs font-medium">
+            <button type="submit" className="debt-create-submit rounded-xl bg-slate-900 dark:bg-emerald-600 text-white px-3 py-2 text-xs font-medium">
               Add
             </button>
           </form>
