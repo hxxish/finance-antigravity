@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { formatMvr, mvrToLaari, type WorkspaceMode } from '@finance/engine';
 import { Check, X } from 'lucide-react';
 import { apiFetch, type AllocationRecommendation, type SnapshotResponse } from '../api';
@@ -33,21 +33,6 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   const [saving, setSaving] = useState(false);
   const [recommendation, setRecommendation] = useState<AllocationRecommendation | null>(null);
   const [allocDraft, setAllocDraft] = useState<Record<string, number>>({});
-
-  // Keep the entry sheet sized to the visible viewport when the mobile keyboard opens.
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    const updateHeight = () => document.documentElement.style.setProperty('--visual-viewport-height', `${viewport.height}px`);
-    updateHeight();
-    viewport.addEventListener('resize', updateHeight);
-    viewport.addEventListener('scroll', updateHeight);
-    return () => {
-      viewport.removeEventListener('resize', updateHeight);
-      viewport.removeEventListener('scroll', updateHeight);
-      document.documentElement.style.removeProperty('--visual-viewport-height');
-    };
-  }, []);
 
   const expenseCategories = snapshot.categories.filter((c) => c.kind !== 'income');
   const otherIncomeCategories = snapshot.categories.filter((c) => c.kind === 'income' && c.name !== 'Trip Income');
@@ -218,8 +203,8 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
   };
 
   return (
-    <div className="quick-entry-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[1px] p-0 sm:p-4">
-      <div className="quick-entry-panel w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-xl overflow-y-auto overscroll-contain">
+    <div className="quick-entry-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4">
+      <div className="quick-entry-panel w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
             {recommendation ? 'Suggested Income Allocation' : 'Quick Entry'}
@@ -267,7 +252,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
               <button
                 onClick={approveAllocations}
                 disabled={saving}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 text-xs font-medium"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5e6ad2] hover:bg-[#4f5bc4] text-white py-2.5 text-xs font-medium"
               >
                 <Check className="h-4 w-4" />
                 Approve Allocations
@@ -328,7 +313,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                     onClick={() => setReceivedNow(true)}
                     className={`rounded-xl border py-2 px-3 text-xs font-medium transition ${
                       receivedNow
-                        ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-[#5e6ad2] bg-[#5e6ad2]/10 text-[#4f5bc4] dark:text-[#b9c0ff]'
                         : 'border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400'
                     }`}
                   >
@@ -409,7 +394,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white py-2.5 text-xs font-medium"
+                  className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] hover:bg-slate-800 dark:hover:bg-[#737fe0] text-white py-2.5 text-xs font-medium"
                 >
                   {saving ? 'Saving...' : 'Save Trip'}
                 </button>
@@ -442,7 +427,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 </div>
                 {duplicatePrompt && <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 space-y-2"><p>A matching income entry already exists.</p><button type="button" onClick={async () => { setDuplicatePrompt(false); setSaving(true); try { await apiFetch('/api/transactions', { method: 'POST', mode, body: JSON.stringify({ accountId, type: 'income', amountLaari: mvrToLaari(Number(amount)), categoryId: incomeCategoryId || null, occurredAt: date, notes: notes || undefined, isUnexpected: true, forceDuplicate: true }) }); onSaved(); onClose(); } catch (err: any) { setError(err.message); } finally { setSaving(false); } }} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 font-medium">Save Anyway</button></div>}
                 {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
-                <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
+                <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
               </form>
             )}
 
