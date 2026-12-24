@@ -906,3 +906,11 @@ aside > div > button:first-of-type {
   border-color: var(--accent) !important;
 }
 .dark .quick-entry-panel .quick-entry-status-button.is-selected { color: #c3c8ff !important; }
+
+
+/* Quick Entry backdrop: neutral black, never a green-tinted overlay. */
+.fixed.inset-0.z-50.quick-entry-overlay {
+  background: rgba(0, 0, 0, .48) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
