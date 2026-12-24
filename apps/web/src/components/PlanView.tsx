@@ -514,7 +514,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 pt-0.5">
+                    <div className="goal-action-row flex items-center justify-center gap-2 pt-0.5">
                       <input
                         type="number"
                         step="1"
@@ -562,8 +562,8 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                 className="w-28 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center justify-center gap-3 text-xs">
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <select
                   value={newGoalAccount}
                   onChange={(e) => setNewGoalAccount(e.target.value)}
