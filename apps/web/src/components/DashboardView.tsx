@@ -14,6 +14,22 @@ import {
 } from 'lucide-react';
 import type { SnapshotResponse } from '../api';
 
+function nextReserveDueDate(value: string, frequency: 'weekly' | 'monthly' | 'yearly' | null, today: string): string {
+  if (!frequency) return value;
+  let due = value;
+  let guard = 0;
+  while (due < today && guard++ < 500) {
+    const [year, month, day] = due.split('-').map(Number);
+    if (frequency === 'weekly') due = new Date(Date.UTC(year, month - 1, day + 7)).toISOString().slice(0, 10);
+    else {
+      const targetMonth = month - 1 + (frequency === 'yearly' ? 12 : 1);
+      const lastDay = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
+      due = new Date(Date.UTC(year, targetMonth, Math.min(day, lastDay))).toISOString().slice(0, 10);
+    }
+  }
+  return due;
+}
+
 interface DashboardViewProps {
   snapshot: SnapshotResponse;
   masked: boolean;
@@ -43,7 +59,7 @@ export function DashboardView({ snapshot, masked, onQuickAction, onNavigate }: D
       })),
     ...reserves
       .filter((r) => r.isRecurring && r.nextDueAt)
-      .map((r) => ({ id: `reserve-${r.id}`, name: r.name, amountLaari: r.targetLaari, dueDate: r.nextDueAt!, detail: `Recurring reserve · ${r.recurrenceFrequency}` })),
+      .map((r) => ({ id: `reserve-${r.id}`, name: r.name, amountLaari: r.targetLaari, dueDate: nextReserveDueDate(r.nextDueAt!, r.recurrenceFrequency, snapshot.today), detail: `Recurring reserve · ${r.recurrenceFrequency}` })),
     ...snapshot.subscriptions
       .filter((s) => s.is_active === 1)
       .map((s) => ({
