@@ -103,6 +103,15 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
     onRefresh();
   };
 
+  const handleDeletePendingTrip = async (id: string) => {
+    const trip = pendingTrips.find((item) => item.id === id);
+    if (!trip || trip.status !== 'earned_pending' || trip.paidLaari !== 0) return;
+    if (!window.confirm('Remove this unpaid trip? This cannot be undone from the trip list.')) return;
+    await apiFetch(`/api/trips/${id}`, { method: 'DELETE', mode });
+    setReceivingTripIds((current) => current.filter((tripId) => tripId !== id));
+    onRefresh();
+  };
+
   const handleSaveEdit = async (id: string) => {
     await apiFetch(`/api/transactions/${id}`, {
       method: 'PATCH',
@@ -336,12 +345,13 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
             {pendingTrips.map((t) => {
               const due = t.fareLaari - t.paidLaari;
               const selected = receivingTripIds.includes(t.id);
+              const canRemove = t.status === 'earned_pending' && t.paidLaari === 0;
               return (
-                <label
+                <div
                   key={t.id}
-                  className="flex items-center justify-between rounded-xl border border-amber-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs cursor-pointer"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-3 text-xs"
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={selected}
@@ -356,17 +366,30 @@ export function ActivityView({ snapshot, mode, masked, onRefresh }: ActivityView
                         setReceiveAmount(sum > 0 ? (sum / 100).toString() : '');
                       }}
                     />
-                    <div>
-                      <div className="font-medium text-slate-900 dark:text-zinc-100">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-slate-900 dark:text-zinc-100">
                         {t.destination || t.sourceName}
                       </div>
                       <div className="text-slate-500 dark:text-zinc-400">Earned {t.earnedAt}</div>
                     </div>
                   </div>
-                  <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
-                    {formatMvr(due, { masked })}
-                  </span>
-                </label>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+                      {formatMvr(due, { masked })}
+                    </span>
+                    {canRemove && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePendingTrip(t.id)}
+                        aria-label={`Remove unpaid trip ${t.destination || t.sourceName}`}
+                        title="Remove unpaid trip"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>
