@@ -319,10 +319,10 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                   <button
                     type="button"
                     onClick={() => setReceivedNow(true)}
-                    className={`rounded-xl border py-2 px-3 text-xs font-medium transition ${
+                    className={`quick-entry-status-button rounded-xl border py-2 px-3 text-xs font-medium transition ${
                       receivedNow
-                        ? 'border-[#5e6ad2] bg-[#5e6ad2]/10 text-[#4f5bc4] dark:text-[#b9c0ff]'
-                        : 'border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400'
+                        ? 'is-selected'
+                        : ''
                     }`}
                   >
                     Received Immediately
@@ -330,10 +330,10 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                   <button
                     type="button"
                     onClick={() => setReceivedNow(false)}
-                    className={`rounded-xl border py-2 px-3 text-xs font-medium transition ${
+                    className={`quick-entry-status-button rounded-xl border py-2 px-3 text-xs font-medium transition ${
                       !receivedNow
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                        : 'border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400'
+                        ? 'is-selected'
+                        : ''
                     }`}
                   >
                     Earned, Awaiting Payment
@@ -402,7 +402,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] hover:bg-slate-800 dark:hover:bg-[#737fe0] text-white py-2.5 text-xs font-medium"
+                  className="quick-entry-primary w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium"
                 >
                   {saving ? 'Saving...' : 'Save Trip'}
                 </button>
@@ -435,7 +435,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 </div>
                 {duplicatePrompt && <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 space-y-2"><p>A matching income entry already exists.</p><button type="button" onClick={async () => { setDuplicatePrompt(false); setSaving(true); try { await apiFetch('/api/transactions', { method: 'POST', mode, body: JSON.stringify({ accountId, type: 'income', amountLaari: mvrToLaari(Number(amount)), categoryId: incomeCategoryId || null, occurredAt: date, notes: notes || undefined, isUnexpected: true, forceDuplicate: true }) }); await onSaved(); onClose(); } catch (err: any) { setError(err.message); } finally { setSaving(false); } }} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 font-medium">Save Anyway</button></div>}
                 {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
-                <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
+                <button type="submit" disabled={saving || otherIncomeCategories.length === 0} className="quick-entry-primary w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium">{saving ? 'Saving...' : 'Record Other Income'}</button>
               </form>
             )}
 
@@ -548,7 +548,7 @@ export function QuickEntryModal({ initialTab, snapshot, mode, onClose, onSaved }
                 <button
                   type="submit"
                   disabled={saving || (isDebtPayment && openDebts.length === 0)}
-                  className="w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] dark:hover:bg-[#737fe0] text-white py-2.5 text-xs font-medium"
+                  className="quick-entry-primary w-full rounded-xl bg-slate-900 dark:bg-[#5e6ad2] text-white py-2.5 text-xs font-medium"
                 >
                   {saving ? 'Saving...' : isDebtPayment ? 'Record Debt Payment' : 'Record Expense'}
                 </button>
