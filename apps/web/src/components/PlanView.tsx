@@ -348,13 +348,13 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                     />
                     <button
                       onClick={() => adjustReserve(res.id, 1)}
-                      className="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 font-medium"
+                      className="plan-action-button plan-action-primary"
                     >
                       + Add
                     </button>
                     <button
                       onClick={() => adjustReserve(res.id, -1)}
-                      className="rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                      className="plan-action-button plan-action-secondary"
                     >
                       − Use
                     </button>
@@ -505,7 +505,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                         ))}
                       </select>
                       <div className="flex gap-2">
-                        <button onClick={() => saveGoalEdit(g.id)} className="flex-1 rounded-lg bg-sky-600 text-white py-1.5 font-medium">
+                        <button onClick={() => saveGoalEdit(g.id)} className="plan-action-button plan-action-primary flex-1">
                           Save
                         </button>
                         <button onClick={() => setEditingGoalId(null)} className="rounded-lg border border-slate-200 dark:border-zinc-700 px-3 py-1.5">
@@ -526,13 +526,13 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                       />
                       <button
                         onClick={() => adjustGoal(g.id, 1)}
-                        className="rounded-lg bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 font-medium"
+                        className="plan-action-button plan-action-primary"
                       >
                         + Add
                       </button>
                       <button
                         onClick={() => adjustGoal(g.id, -1)}
-                        className="rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                        className="plan-action-button plan-action-secondary"
                       >
                         − Use
                       </button>
@@ -585,7 +585,7 @@ export function PlanView({ snapshot, mode, masked, onRefresh }: PlanViewProps) {
                   Emergency fund
                 </label>
               </div>
-              <button type="submit" className="rounded-xl bg-slate-900 dark:bg-emerald-600 text-white px-4 py-1.5 text-xs font-medium">
+              <button type="submit" className="plan-action-button plan-action-primary">
                 + Add Goal
               </button>
             </div>
