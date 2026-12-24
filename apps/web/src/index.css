@@ -749,3 +749,70 @@ aside > div > button:first-of-type {
   box-shadow: none !important;
 }
 .app-screen .plan-action-button:active { transform: scale(.97); }
+
+
+/* Consistent goal controls: equal pill dimensions and centered alignment. */
+.app-screen .plan-action-button {
+  width: 88px;
+  min-width: 88px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px !important;
+  flex: 0 0 88px;
+}
+.app-screen .goal-action-row {
+  min-height: 40px;
+}
+.app-screen .goal-action-row input {
+  min-width: 0;
+}
+.app-screen form:has(.goal-action-row) > div:last-child {
+  align-items: center;
+}
+
+/* Restore clear, accessible reminder colours in the financial calendar. */
+.calendar-day {
+  border-color: var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--ink);
+}
+.calendar-day--today {
+  border: 1.5px solid var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+.calendar-day--has-events:not(.calendar-day--today) {
+  background: var(--surface-soft) !important;
+}
+.calendar-mark,
+.calendar-legend-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+}
+.calendar-mark--confirmed {
+  background: #2f9d78 !important;
+  box-shadow: 0 0 0 2px rgba(47,157,120,.14);
+}
+.calendar-mark--pending {
+  background: #d69a32 !important;
+  box-shadow: 0 0 0 2px rgba(214,154,50,.16);
+}
+.calendar-mark--estimated {
+  background: #6875d8 !important;
+  box-shadow: 0 0 0 2px rgba(104,117,216,.16);
+}
+.dark .calendar-mark--confirmed {
+  background: #63c6a0 !important;
+  box-shadow: 0 0 0 2px rgba(99,198,160,.18);
+}
+.dark .calendar-mark--pending {
+  background: #f0bd61 !important;
+  box-shadow: 0 0 0 2px rgba(240,189,97,.18);
+}
+.dark .calendar-mark--estimated {
+  background: #9aa4ff !important;
+  box-shadow: 0 0 0 2px rgba(154,164,255,.2);
+}
