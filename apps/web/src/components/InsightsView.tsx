@@ -223,25 +223,17 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
                 <div
                   key={dateKey}
                   title={evs.map((e) => e.label).join('\n')}
-                  className={`min-h-[48px] rounded-lg border p-1.5 ${
-                    isToday
-                      ? 'border-emerald-500 bg-emerald-500/5'
-                      : 'border-slate-100 dark:border-zinc-800'
+                  className={`calendar-day min-h-[54px] rounded-xl border p-1.5 ${
+                    isToday ? 'calendar-day--today' : evs.length ? 'calendar-day--has-events' : ''
                   }`}
                 >
-                  <div className="font-medium text-slate-700 dark:text-zinc-300">{i + 1}</div>
+                  <div className="calendar-day-number font-semibold text-slate-700 dark:text-zinc-300">{i + 1}</div>
                   {evs.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-0.5">
                       {evs.map((ev, idx) => (
                         <span
                           key={idx}
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            ev.kind === 'confirmed'
-                              ? 'bg-emerald-500'
-                              : ev.kind === 'pending'
-                                ? 'bg-amber-500'
-                                : 'bg-sky-500'
-                          }`}
+                          className={`calendar-mark calendar-mark--${ev.kind}`}
                         />
                       ))}
                     </div>
@@ -251,9 +243,9 @@ export function InsightsView({ snapshot, mode, masked, onRefresh }: InsightsView
             })}
           </div>
           <div className="mt-3 flex gap-4 text-[11px] text-slate-500 dark:text-zinc-400">
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Confirmed Bill</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Pending Trip</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-500" /> Estimated</span>
+            <span className="inline-flex items-center gap-1.5"><span className="calendar-legend-mark calendar-mark--confirmed" /> Confirmed</span>
+            <span className="inline-flex items-center gap-1.5"><span className="calendar-legend-mark calendar-mark--pending" /> Pending</span>
+            <span className="inline-flex items-center gap-1.5"><span className="calendar-legend-mark calendar-mark--estimated" /> Estimated</span>
           </div>
         </section>
 
